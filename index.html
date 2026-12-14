@@ -1,31 +1,245 @@
 <!DOCTYPE html>
-<!-- A placeholder from the Home Sales template. Replace this file with your site's first page. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Under construction</title>
-  <!-- An empty icon, so the browser doesn't log an error looking for favicon.ico -->
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="description" content="Ten data-driven answers about home sales across 18 college-town communities and 11 campus areas.">
+  <title>College-town home sales | Market signals</title>
   <link rel="icon" href="data:,">
-  <style>
-    :root { color-scheme: light dark; }
-    body {
-      max-width: 40rem;
-      margin: 0 auto;
-      padding: 3rem 1rem;
-      font-family: system-ui, sans-serif;
-      line-height: 1.5;
-    }
-    footer { margin-top: 3rem; font-size: 0.875rem; opacity: 0.75; }
-  </style>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <main>
-    <h1>This site is under construction</h1>
-    <p>It will show findings from the College-town home sales dataset.</p>
+  <a class="skip-link" href="#main">Skip to analysis</a>
+  <header class="site-header">
+    <a class="wordmark" href="#top" aria-label="College-town home sales home">
+      <span class="wordmark-mark" aria-hidden="true">H</span>
+      <span>FIELDNOTES <small>HOUSING INTELLIGENCE</small></span>
+    </a>
+    <nav aria-label="Page navigation">
+      <a href="#questions">The questions</a>
+      <a href="#methodology">Methodology</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> COLLEGE-TOWN HOME SALES · 2026 EDITION</p>
+        <h1>What moves the<br><em>college-town</em> market?</h1>
+        <p class="hero-intro">Ten questions. Eighteen communities. One clear view of prices, pace, taxes, and proximity across America’s university towns.</p>
+        <a class="text-link" href="#questions">Explore the findings <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-label="Illustration of homes near a university campus">
+        <div class="art-sun"></div>
+        <div class="art-label art-label-top">CAMPUS<br>NEIGHBORHOODS</div>
+        <svg viewBox="0 0 510 370" role="img" aria-labelledby="illustrationTitle">
+          <title id="illustrationTitle">Aerial illustration of homes around a campus green</title>
+          <path class="art-ground" d="M0 235C82 210 119 269 205 246s149-54 305-7v131H0z"/>
+          <path class="art-road" d="M-15 276c93-61 151-58 242-12s171 58 302 4"/>
+          <path class="art-road-line" d="M-15 276c93-61 151-58 242-12s171 58 302 4"/>
+          <path class="art-campus" d="M193 117h113v104H193z"/>
+          <path class="art-campus-roof" d="m181 117 68-55 69 55z"/>
+          <path class="art-campus-door" d="M241 174h18v47h-18z"/>
+          <path class="art-campus-window" d="M207 137h17v18h-17zm33 0h17v18h-17zm33 0h17v18h-17z"/>
+          <path class="art-home home-one" d="m39 204 45-36 45 36v57H39z"/>
+          <path class="art-roof roof-one" d="m29 206 55-46 55 46z"/>
+          <path class="art-home-window" d="M57 219h17v18H57zm38 0h17v18H95z"/>
+          <path class="art-home-door" d="M76 237h17v24H76z"/>
+          <path class="art-home home-two" d="m334 194 47-37 47 37v55h-94z"/>
+          <path class="art-roof roof-two" d="m324 196 57-47 57 47z"/>
+          <path class="art-home-window" d="M352 209h18v18h-18zm39 0h18v18h-18z"/>
+          <path class="art-home-door" d="M373 228h17v21h-17z"/>
+          <circle class="art-tree" cx="153" cy="205" r="13"/><path class="art-trunk" d="M151 215h5v31h-5z"/>
+          <circle class="art-tree tree-two" cx="448" cy="226" r="16"/><path class="art-trunk" d="M446 238h5v26h-5z"/>
+          <circle class="art-tree tree-three" cx="302" cy="252" r="11"/><path class="art-trunk" d="M300 260h4v22h-4z"/>
+          <circle class="art-path-dot" cx="250" cy="255" r="6"/>
+          <path class="art-path" d="M250 255v61"/>
+          <circle class="art-path-dot" cx="250" cy="316" r="6"/>
+        </svg>
+        <div class="art-label art-label-bottom">A DATA STORY<br>IN TEN QUESTIONS</div>
+      </div>
+      <div class="hero-footnote" id="loadStatus" role="status">Loading the sales dataset…</div>
+    </section>
+
+    <section class="overview-strip" aria-label="Study overview">
+      <div><span class="overview-value" id="saleCount">—</span><span class="overview-label">recorded sales</span></div>
+      <div><span class="overview-value" id="cityCount">—</span><span class="overview-label">cities &amp; towns</span></div>
+      <div><span class="overview-value" id="campusCount">—</span><span class="overview-label">campus areas</span></div>
+      <div><span class="overview-value" id="overallMedian">—</span><span class="overview-label">median valid sale</span></div>
+    </section>
+
+    <section class="analysis-intro" id="questions">
+      <div>
+        <p class="eyebrow">THE ANALYSIS</p>
+        <h2>Ten questions,<br><em>answered by the data.</em></h2>
+      </div>
+      <p>Each finding uses the full set of recorded sales unless its question specifies another scope. Interactive questions recalculate from the data as you change the inputs.</p>
+    </section>
+
+    <div class="scope-note">
+      <span class="scope-icon" aria-hidden="true">i</span>
+      <p><strong>Price rule:</strong> “Valid price” means $10,000–$5,000,000 inclusive. Q2, Q3, and Q9 use all rows as specified. Days on market is contract date minus list date; records missing either date are excluded from those calculations.</p>
+    </div>
+
+    <div class="question-list">
+      <article class="question-card" id="q1">
+        <div class="question-heading">
+          <span class="question-number">Q1</span>
+          <div><p class="eyebrow">PRICE LEADER</p><h3>Which city has the highest median sale price?</h3></div>
+        </div>
+        <p class="answer" id="q1Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q1Chart"></div></div>
+        <p class="chart-caption">Median sale price by city and state · valid-price sales</p>
+      </article>
+
+      <article class="question-card" id="q2">
+        <div class="question-heading">
+          <span class="question-number">Q2</span>
+          <div><p class="eyebrow">MEAN VS. MEDIAN</p><h3>Where is the mean furthest above the median?</h3></div>
+        </div>
+        <p class="answer" id="q2Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q2Chart"></div></div>
+        <p class="chart-caption">Mean and median sale price by city · all rows · logarithmic price axis</p>
+      </article>
+
+      <article class="question-card" id="q3">
+        <div class="question-heading">
+          <span class="question-number">Q3</span>
+          <div><p class="eyebrow">RANK SHIFTS</p><h3>Which cities change rank when outlier prices are excluded?</h3></div>
+        </div>
+        <p class="answer" id="q3Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q3Chart"></div></div>
+        <p class="chart-caption">Rank by mean sale price · rank 1 is highest · rank ties share a position</p>
+      </article>
+
+      <article class="question-card" id="q4">
+        <div class="question-heading">
+          <span class="question-number">Q4</span>
+          <div><p class="eyebrow">YEAR-OVER-YEAR</p><h3>How did campus-area median prices change from 2024 to 2025?</h3></div>
+        </div>
+        <p class="answer" id="q4Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q4Chart"></div></div>
+        <p class="chart-caption">Percent change in median sale price · sale year · valid-price sales</p>
+      </article>
+
+      <article class="question-card" id="q5">
+        <div class="question-heading">
+          <span class="question-number">Q5</span>
+          <div><p class="eyebrow">MARKET PACE</p><h3>Which campus areas are slowest and fastest to go under contract?</h3></div>
+        </div>
+        <p class="answer" id="q5Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q5Chart"></div></div>
+        <p class="chart-caption">Median days from listing to contract · only sales with both dates · valid-price sales</p>
+      </article>
+
+      <article class="question-card" id="q6">
+        <div class="question-heading">
+          <span class="question-number">Q6</span>
+          <div><p class="eyebrow">PROPERTY TAX</p><h3>Which campus areas have the highest and lowest tax burden?</h3></div>
+        </div>
+        <p class="answer" id="q6Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q6Chart"></div></div>
+        <p class="chart-caption">Sum of annual tax ÷ sum of sale price · screened tax values · valid-price sales</p>
+      </article>
+
+      <article class="question-card interactive-card" id="q7">
+        <div class="question-heading">
+          <span class="question-number">Q7</span>
+          <div><p class="eyebrow">BEDROOMS &amp; PRICE</p><h3>Where is the lowest median price for this bedroom count?</h3></div>
+        </div>
+        <div class="controls">
+          <label for="q7Beds">Exact number of bedrooms</label>
+          <input id="q7Beds" type="number" min="0" step="1" value="3">
+        </div>
+        <p class="answer" id="q7Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q7Chart"></div></div>
+        <div class="table-wrap" id="q7Table"></div>
+        <p class="chart-caption">Median sale price and sale count by city · valid-price sales</p>
+      </article>
+
+      <article class="question-card interactive-card" id="q8">
+        <div class="question-heading">
+          <span class="question-number">Q8</span>
+          <div><p class="eyebrow">PRICE &amp; MARKET PACE</p><h3>Which city has the shortest median days on market in this price range?</h3></div>
+        </div>
+        <div class="controls controls-inline">
+          <label>Sale price range
+            <span class="input-with-prefix"><span>$</span><input id="q8Min" type="number" step="any" value="10000" aria-label="Minimum sale price"></span>
+          </label>
+          <span class="range-separator" aria-hidden="true">to</span>
+          <label class="sr-only" for="q8Max">Maximum sale price</label>
+          <span class="input-with-prefix"><span>$</span><input id="q8Max" type="number" step="any" value="5000000" aria-label="Maximum sale price"></span>
+        </div>
+        <p class="answer" id="q8Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q8Chart"></div></div>
+        <div class="table-wrap" id="q8Table"></div>
+        <p class="chart-caption">Median days from listing to contract and count of dated sales used · inclusive price range</p>
+      </article>
+
+      <article class="question-card interactive-card" id="q9">
+        <div class="question-heading">
+          <span class="question-number">Q9</span>
+          <div><p class="eyebrow">SEASONALITY</p><h3>How many sales closed each month in this city and year?</h3></div>
+        </div>
+        <div class="controls controls-inline">
+          <label for="q9City">City</label>
+          <select id="q9City"></select>
+          <label for="q9Year">Sale year</label>
+          <select id="q9Year"></select>
+        </div>
+        <p class="answer" id="q9Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q9Chart"></div></div>
+        <p class="chart-caption">Monthly completed sales · all rows with a sale date · zero-sale months included</p>
+      </article>
+
+      <article class="question-card interactive-card" id="q10">
+        <div class="question-heading">
+          <span class="question-number">Q10</span>
+          <div><p class="eyebrow">CAMPUS PROXIMITY</p><h3>How close to campus are homes within this budget?</h3></div>
+        </div>
+        <div class="controls controls-inline">
+          <label for="q10Campus">Campus area</label>
+          <select id="q10Campus"></select>
+          <label>Maximum budget
+            <span class="input-with-prefix"><span>$</span><input id="q10Budget" type="number" step="any" value="500000" aria-label="Maximum budget"></span>
+          </label>
+          <label for="q10Beds">Minimum bedrooms</label>
+          <input id="q10Beds" type="number" min="0" step="1" value="3">
+        </div>
+        <p class="answer" id="q10Answer" aria-live="polite"></p>
+        <div class="chart-frame"><div class="chart" id="q10Chart"></div></div>
+        <p class="chart-caption">Distance distribution of qualifying sales · median marked · valid-price sales</p>
+      </article>
+    </div>
+
+    <section class="methodology" id="methodology">
+      <div class="methodology-heading">
+        <p class="eyebrow">READ THE FINE PRINT</p>
+        <h2>Good data stories<br><em>show their work.</em></h2>
+      </div>
+      <div class="methodology-copy">
+        <details open>
+          <summary>How to read these numbers</summary>
+          <p>Campus area means the dataset’s <code>university</code> field. City means city and state together. Medians are used unless a question explicitly asks for a mean or a sum. Year and month are taken from <code>sale_date</code>. Price bounds include their endpoints.</p>
+        </details>
+        <details>
+          <summary>Why some rows are not used</summary>
+          <p>The common price scope is $10,000–$5,000,000 inclusive; Q2 and Q3 use all prices, and Q9 uses all rows with a sale date. Days on market is <code>contract_date − list_date</code>, never sale date minus list date, and blank dates are excluded. Q6 also excludes nonpositive annual tax and tax values at least 10% of sale price.</p>
+        </details>
+        <details>
+          <summary>Important source limitations</summary>
+          <p>The source contains implausible sale prices, some missing dates and tax values, and repeated street addresses. Each row remains a separate sale; <code>listing_id</code>, not address, is the key. Assessed value is not sale price, and <code>home_type</code> is unreliable, so neither is used to classify homes here.</p>
+        </details>
+      </div>
+    </section>
   </main>
-  <footer>
-    <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+
+  <footer class="site-footer">
+    <div><a class="wordmark footer-wordmark" href="#top"><span class="wordmark-mark" aria-hidden="true">H</span><span>FIELDNOTES <small>HOUSING INTELLIGENCE</small></span></a></div>
+    <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
+    <a class="back-to-top" href="#top">Back to top ↑</a>
   </footer>
 </body>
 </html>
