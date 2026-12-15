@@ -77,7 +77,7 @@
   const priceClass = (row) => row.value === null || row.lowlight
     ? "bar-neutral"
     : (row.highlight ? "bar-highlight" : "bar");
-  const tooltip = (value) => `<title>${escapeHtml(value)}</title>`;
+  const tooltip = (value) => escapeHtml(value);
 
   function renderBars(id, data, options) {
     const target = rowsById(id);
@@ -86,16 +86,18 @@
     const right = 135;
     const top = 38;
     const rowHeight = 31;
-    const height = top + data.length * rowHeight + 42;
+    const height = top + data.length * rowHeight + 68;
     const plotWidth = width - left - right;
     const max = Math.max(0, ...data.map((item) => item.value ?? 0)) || 1;
     let svg = svgOpen(width, height, options.title, options.description);
 
     for (let tick = 0; tick <= 4; tick += 1) {
       const x = left + (plotWidth * tick) / 4;
-      svg += svgLine(x, top - 8, x, height - 31);
-      svg += svgText(x, height - 8, options.format((max * tick) / 4), "axis-label", "middle");
+      svg += svgLine(x, top - 8, x, height - 57);
+      svg += svgText(x, height - 31, options.format((max * tick) / 4), "axis-label", "middle");
     }
+    svg += svgText(left + plotWidth / 2, height - 7, options.xLabel, "axis-label", "middle");
+    svg += `<text class="axis-label" transform="translate(17 ${top + data.length * rowHeight / 2}) rotate(-90)" text-anchor="middle">${escapeHtml(options.yLabel)}</text>`;
 
     data.forEach((item, index) => {
       const y = top + index * rowHeight;
@@ -104,7 +106,8 @@
       const label = item.label;
       svg += svgText(left - 13, y + 13, label, "city-label", "end");
       if (value !== null) {
-        svg += `<rect class="${priceClass(item)}" x="${left}" y="${y}" width="${barWidth}" height="17" rx="3">${tooltip(item.detail || `${label}: ${options.format(value)}`)}</rect>`;
+        const detail = item.detail || `${label}: ${options.format(value)}`;
+        svg += `<rect class="${priceClass(item)}" x="${left}" y="${y}" width="${barWidth}" height="17" rx="3" data-tooltip="${tooltip(detail)}" aria-label="${tooltip(detail)}"/>`;
         svg += svgText(Math.min(left + barWidth + 8, width - right + 8), y + 13, options.format(value), "value-label");
       } else {
         svg += svgText(left + 8, y + 13, item.emptyLabel || "—", "axis-label");
@@ -119,7 +122,7 @@
     const right = 135;
     const top = 42;
     const rowHeight = 31;
-    const height = top + data.length * rowHeight + 42;
+    const height = top + data.length * rowHeight + 68;
     const plotWidth = width - left - right;
     const maxAbs = Math.max(0.1, ...data.map((item) => Math.abs(item.value ?? 0)));
     const center = left + plotWidth / 2;
@@ -128,9 +131,11 @@
 
     [-1, -0.5, 0, 0.5, 1].forEach((fraction) => {
       const x = center + halfWidth * fraction;
-      svg += svgLine(x, top - 10, x, height - 30, fraction === 0 ? "grid-line median-line" : "grid-line");
-      svg += svgText(x, height - 8, options.format(maxAbs * fraction), "axis-label", "middle");
+      svg += svgLine(x, top - 10, x, height - 57, fraction === 0 ? "grid-line median-line" : "grid-line");
+      svg += svgText(x, height - 31, options.format(maxAbs * fraction), "axis-label", "middle");
     });
+    svg += svgText(center, height - 7, options.xLabel, "axis-label", "middle");
+    svg += `<text class="axis-label" transform="translate(17 ${top + data.length * rowHeight / 2}) rotate(-90)" text-anchor="middle">${escapeHtml(options.yLabel)}</text>`;
 
     data.forEach((item, index) => {
       const y = top + index * rowHeight;
@@ -142,7 +147,8 @@
       const length = (Math.abs(item.value) / maxAbs) * halfWidth;
       const x = item.value < 0 ? center - length : center;
       const cls = item.value < 0 ? "bar-negative" : (item.highlight ? "bar-highlight" : "bar");
-      svg += `<rect class="${cls}" x="${x}" y="${y}" width="${length}" height="17" rx="3">${tooltip(item.detail || `${item.label}: ${options.format(item.value)}`)}</rect>`;
+      const detail = item.detail || `${item.label}: ${options.format(item.value)}`;
+      svg += `<rect class="${cls}" x="${x}" y="${y}" width="${length}" height="17" rx="3" data-tooltip="${tooltip(detail)}" aria-label="${tooltip(detail)}"/>`;
       const labelX = item.value < 0 ? Math.max(left + 2, x - 8) : x + length + 8;
       svg += svgText(labelX, y + 13, options.format(item.value), "value-label", item.value < 0 ? "end" : "start");
     });
@@ -155,7 +161,7 @@
     const right = 95;
     const top = 48;
     const rowHeight = 31;
-    const height = top + data.length * rowHeight + 46;
+    const height = top + data.length * rowHeight + 72;
     const plotWidth = width - left - right;
     const values = data.flatMap((item) => [item.mean, item.median]).filter((value) => value > 0);
     const low = Math.min(...values);
@@ -173,9 +179,11 @@
     if (powers.length < 2) powers.push(low, high);
     [...new Set(powers)].forEach((value) => {
       const x = xFor(value);
-      svg += svgLine(x, top - 10, x, height - 33);
-      svg += svgText(x, height - 10, money(value), "axis-label", "middle");
+      svg += svgLine(x, top - 10, x, height - 54);
+      svg += svgText(x, height - 29, money(value), "axis-label", "middle");
     });
+    svg += svgText(left + plotWidth / 2, height - 7, "Sale price (USD, logarithmic scale)", "axis-label", "middle");
+    svg += `<text class="axis-label" transform="translate(15 ${top + data.length * rowHeight / 2}) rotate(-90)" text-anchor="middle">City</text>`;
 
     data.forEach((item, index) => {
       const y = top + index * rowHeight + 7;
@@ -183,8 +191,10 @@
       const xMean = xFor(item.mean);
       svg += svgText(left - 16, y + 4, item.label, "city-label", "end");
       svg += svgLine(xMedian, y, xMean, y, "slope-line");
-      svg += `<circle class="median-dot" cx="${xMedian}" cy="${y}" r="6">${tooltip(`${item.label} median: ${money(item.median)}`)}</circle>`;
-      svg += `<circle class="mean-dot" cx="${xMean}" cy="${y}" r="6">${tooltip(`${item.label} mean: ${money(item.mean)}`)}</circle>`;
+      const medianDetail = `${item.label} median: ${money(item.median)}`;
+      const meanDetail = `${item.label} mean: ${money(item.mean)}`;
+      svg += `<circle class="median-dot" cx="${xMedian}" cy="${y}" r="6" data-tooltip="${tooltip(medianDetail)}" aria-label="${tooltip(medianDetail)}"/>`;
+      svg += `<circle class="${item.highlight ? "mean-dot" : "muted-dot"}" cx="${xMean}" cy="${y}" r="6" data-tooltip="${tooltip(meanDetail)}" aria-label="${tooltip(meanDetail)}"/>`;
     });
     svg += `<circle class="median-dot" cx="${left + 2}" cy="18" r="5"/>${svgText(left + 13, 22, "Median", "axis-label")}`;
     svg += `<circle class="mean-dot" cx="${left + 88}" cy="18" r="5"/>${svgText(left + 99, 22, "Mean", "axis-label")}`;
@@ -202,6 +212,7 @@
     let svg = svgOpen(width, height, "City mean-price ranks before and after the valid-price rule", "Slope chart. Lower rank numbers mean a higher mean sale price. Lines show rank movement from all rows to valid-price rows.");
     svg += svgText(first, 22, "ALL PRICES", "axis-label", "middle");
     svg += svgText(second, 22, "VALID PRICES", "axis-label", "middle");
+    svg += svgText((first + second) / 2, 45, "Mean sale-price rank · 1 = highest", "axis-label", "middle");
 
     data.forEach((item, index) => {
       const y = top + index * rowHeight;
@@ -211,8 +222,10 @@
       const lineClass = difference > 0 ? "slope-line slope-improved" : (difference < 0 ? "slope-line slope-worsened" : "slope-line");
       svg += svgText(leftName, yAll + 4, item.label, "city-label", "end");
       svg += svgLine(first, yAll, second, yValid, lineClass);
-      svg += `<circle class="${difference > 0 ? "median-dot" : "mean-dot"}" cx="${first}" cy="${yAll}" r="5">${tooltip(`${item.label}: all rows rank ${item.allRank}`)}</circle>`;
-      svg += `<circle class="${difference > 0 ? "median-dot" : "mean-dot"}" cx="${second}" cy="${yValid}" r="5">${tooltip(`${item.label}: valid-price rank ${item.validRank}`)}</circle>`;
+      const allDetail = `${item.label}: all rows rank ${item.allRank}`;
+      const validDetail = `${item.label}: valid-price rank ${item.validRank}`;
+      svg += `<circle class="${difference > 0 ? "median-dot" : "mean-dot"}" cx="${first}" cy="${yAll}" r="5" data-tooltip="${tooltip(allDetail)}" aria-label="${tooltip(allDetail)}"/>`;
+      svg += `<circle class="${difference > 0 ? "median-dot" : "mean-dot"}" cx="${second}" cy="${yValid}" r="5" data-tooltip="${tooltip(validDetail)}" aria-label="${tooltip(validDetail)}"/>`;
       svg += svgText(first - 11, yAll + 4, item.allRank, "value-label", "end");
       svg += svgText(second + 11, yValid + 4, item.validRank, "value-label");
     });
@@ -241,12 +254,15 @@
       svg += svgLine(left, y, width - right, y);
       svg += svgText(left - 10, y + 4, integer.format(value), "axis-label", "end");
     }
+    svg += `<text class="axis-label" transform="translate(15 ${height / 2}) rotate(-90)" text-anchor="middle">Sales closed</text>`;
+    svg += svgText(width / 2, height - 3, "Sale month", "axis-label", "middle");
     const points = values.map((value, index) => `${xFor(index)},${yFor(value)}`).join(" ");
     svg += `<polyline class="month-line" points="${points}"/>`;
     values.forEach((value, index) => {
       const x = xFor(index);
       const y = yFor(value);
-      svg += `<circle class="month-point" cx="${x}" cy="${y}" r="5">${tooltip(`${labels[index]}: ${integer.format(value)} sales`)}</circle>`;
+      const detail = `${labels[index]}: ${integer.format(value)} sales`;
+      svg += `<circle class="month-point" cx="${x}" cy="${y}" r="5" data-tooltip="${tooltip(detail)}" aria-label="${tooltip(detail)}"/>`;
       svg += svgText(x, y - 11, integer.format(value), "value-label", "middle");
       svg += svgText(x, height - 24, labels[index], "axis-label", "middle");
     });
@@ -283,12 +299,14 @@
       svg += svgLine(left, y, width - right, y);
       svg += svgText(left - 10, y + 4, integer.format(value), "axis-label", "end");
     }
+    svg += `<text class="axis-label" transform="translate(15 ${height / 2}) rotate(-90)" text-anchor="middle">Sales</text>`;
     const binWidth = plotWidth / binCount;
     bins.forEach((count, index) => {
       const barHeight = (count / maxAxis) * plotHeight;
       const x = left + index * binWidth + 2;
       const y = top + plotHeight - barHeight;
-      svg += `<rect class="hist-bar" x="${x}" y="${y}" width="${binWidth - 4}" height="${barHeight}" rx="2">${tooltip(`${index}–${index + 1} miles: ${integer.format(count)} sales`)}</rect>`;
+      const detail = `${index}–${index + 1} miles: ${integer.format(count)} sales`;
+      svg += `<rect class="hist-bar" x="${x}" y="${y}" width="${binWidth - 4}" height="${barHeight}" rx="2" data-tooltip="${tooltip(detail)}" aria-label="${tooltip(detail)}"/>`;
       svg += svgText(x + binWidth / 2, height - 24, `${index}–${index + 1}`, "axis-label", "middle");
     });
     const medianX = xFor(Math.min(binCount, Math.max(0, medianValue)));
@@ -345,6 +363,7 @@
     rowsById("campusCount").textContent = integer.format(campuses.length);
     rowsById("overallMedian").textContent = money(median(sortedValidPrices));
     rowsById("loadStatus").textContent = `${integer.format(data.length)} sales loaded · all figures computed from the dataset`;
+    rowsById("loadStatus").dataset.state = "loaded";
 
     renderInsights(data);
     renderQ1(validCityGroups);
@@ -504,9 +523,42 @@
           svg += `<line class="map-grid" x1="${margin.left}" y1="${yy}" x2="${width - margin.right}" y2="${yy}"/>`;
         }
         svg += `<text class="map-axis" x="${width / 2}" y="${height - 8}" text-anchor="middle">Longitude · median city coordinates</text><text class="map-axis" transform="translate(13 ${height / 2}) rotate(-90)" text-anchor="middle">Latitude</text>`;
-        cityPoints.forEach((point) => {
+        const placedLabels = [];
+        const labelOptions = [
+          { dx: 10, dy: 4, anchor: "start" },
+          { dx: -10, dy: 4, anchor: "end" },
+          { dx: 0, dy: -12, anchor: "middle" },
+          { dx: 0, dy: 18, anchor: "middle" },
+          { dx: 12, dy: -12, anchor: "start" },
+          { dx: -12, dy: -12, anchor: "end" },
+          { dx: 12, dy: 18, anchor: "start" },
+          { dx: -12, dy: 18, anchor: "end" },
+        ];
+        [...cityPoints].sort((first, second) =>
+          y(first.latitude) - y(second.latitude) || x(first.longitude) - x(second.longitude)).forEach((point) => {
           const selected = state.city === point.city;
-          svg += `<g class="map-marker${selected ? " selected" : ""}" role="button" tabindex="0" data-city="${escapeHtml(point.city)}" aria-label="Filter to ${escapeHtml(point.city)}"><title>${escapeHtml(point.city)} · ${integer.format(point.count)} sales</title><circle cx="${x(point.longitude)}" cy="${y(point.latitude)}" r="${selected ? 9 : 7}"/><text x="${x(point.longitude) + 10}" y="${y(point.latitude) + 4}">${escapeHtml(point.city.replace(/, [A-Z]{2}$/, ""))}</text></g>`;
+          const label = point.city.replace(/, [A-Z]{2}$/, "");
+          const labelWidth = label.length * 7.1 + 4;
+          const markerX = x(point.longitude);
+          const markerY = y(point.latitude);
+          const position = labelOptions.find((option) => {
+            const textX = markerX + option.dx;
+            const textY = markerY + option.dy;
+            const left = option.anchor === "start" ? textX : textX - (option.anchor === "middle" ? labelWidth / 2 : labelWidth);
+            const right = left + labelWidth;
+            const top = textY - 10;
+            const bottom = textY + 4;
+            return left >= margin.left && right <= width - margin.right
+              && top >= margin.top && bottom <= height - margin.bottom
+              && placedLabels.every((box) => right + 3 < box.left || left - 3 > box.right
+                || bottom + 2 < box.top || top - 2 > box.bottom);
+          });
+          const placement = position || labelOptions[0];
+          const textX = markerX + placement.dx;
+          const textY = markerY + placement.dy;
+          const left = placement.anchor === "start" ? textX : textX - (placement.anchor === "middle" ? labelWidth / 2 : labelWidth);
+          if (position) placedLabels.push({ left, right: left + labelWidth, top: textY - 10, bottom: textY + 4 });
+          svg += `<g class="map-marker${selected ? " selected" : ""}" role="button" tabindex="0" data-city="${escapeHtml(point.city)}" aria-label="Filter to ${escapeHtml(point.city)}"><title>${escapeHtml(point.city)} · ${integer.format(point.count)} sales</title><circle cx="${markerX}" cy="${markerY}" r="${selected ? 9 : 7}"/><text class="${position ? "" : "map-label-hidden"}" x="${textX}" y="${textY}" text-anchor="${placement.anchor}">${escapeHtml(label)}</text></g>`;
         });
         rowsById("cityMap").innerHTML = svg;
       };
@@ -541,7 +593,6 @@
       };
       const updateResultsTable = (selected) => {
         const keyLabel = { city: "City", campus: "Campus", date: "Sale date", price: "Sale price", beds: "Beds", area: "Living area" };
-        const fields = { city: "city", campus: "campus", date: "date", price: "price", beds: "beds", area: "area" };
         const valueFor = (row, key) => {
           if (key === "city") return cityName(row);
           if (key === "campus") return row[FIELD.campus];
@@ -557,14 +608,20 @@
           return (sortState.direction === "asc" ? result : -result) || cityName(a).localeCompare(cityName(b));
         });
         const visible = sorted.slice(0, 100);
-        const headings = Object.entries(fields).map(([key, label]) => {
+        const headings = Object.entries(keyLabel).map(([key, label]) => {
           const active = sortState.key === key;
-          const indicator = active ? (sortState.direction === "asc" ? " ↑" : " ↓") : "";
-          return `<th scope="col" aria-sort="${active ? (sortState.direction === "asc" ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${key}">${label}${indicator}</button></th>`;
+          const direction = active ? sortState.direction : "none";
+          const indicator = `<svg class="sort-icon ${direction}" viewBox="0 0 12 12" aria-hidden="true"><path class="sort-up" d="M2.5 7.5 6 4l3.5 3.5"/><path class="sort-down" d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>`;
+          const accessibleLabel = active ? `${label}, sorted ${sortState.direction}` : `Sort by ${label}`;
+          return `<th scope="col" aria-sort="${active ? (sortState.direction === "asc" ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${key}" aria-label="${accessibleLabel}"><span>${label}</span>${indicator}</button></th>`;
         }).join("");
         const body = visible.map((row) => `<tr><td data-label="City">${escapeHtml(cityName(row))}</td><td data-label="Campus">${escapeHtml(row[FIELD.campus])}</td><td data-label="Sale date">${escapeHtml(row[FIELD.saleDate] || "Not recorded")}</td><td data-label="Sale price">${money(row[FIELD.price])}</td><td data-label="Beds">${integer.format(row[FIELD.beds])}</td><td data-label="Living area">${row[FIELD.livingArea] === null ? "Not recorded" : `${integer.format(row[FIELD.livingArea])} sq ft`}</td></tr>`).join("");
-        rowsById("explorerTable").innerHTML = `<table class="sortable-table"><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table>`;
-        rowsById("resultsCount").textContent = `Showing ${integer.format(visible.length)} of ${integer.format(selected.length)} matches`;
+        rowsById("explorerTable").innerHTML = selected.length
+          ? `<table class="sortable-table"><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table>`
+          : `<p class="empty-state" role="status">No sales match these filters. Try widening your price or living-area range.</p>`;
+        rowsById("resultsCount").textContent = selected.length
+          ? `Showing ${integer.format(visible.length)} of ${integer.format(selected.length)} matches`
+          : "No matching sales";
       };
       const updateExplorer = (updateAddress = true) => {
         const selected = records.filter((row) => matches(row));
@@ -586,6 +643,8 @@
             title: "Filtered median sale price by city",
             description: "Median sale price for each city among sales matching the current explorer filters.",
             format: money,
+            xLabel: "Median sale price (USD)",
+            yLabel: "City",
           });
         } else {
           showEmpty("explorerChart", "No sales match these filters.");
@@ -724,6 +783,8 @@
         title: "Median sale price by city",
         description: "Horizontal bars show each city's median sale price for sales between $10,000 and $5,000,000 inclusive.",
         format: money,
+        xLabel: "Median sale price (USD)",
+        yLabel: "City",
       });
     }
 
@@ -736,6 +797,7 @@
       }).filter((item) => Number.isFinite(item.gap));
       const largest = Math.max(...summaries.map((item) => item.gap));
       const leaders = summaries.filter((item) => item.gap === largest);
+      leaders.forEach((item) => { item.highlight = true; });
       const leaderRows = cityGroups.get(leaders[0].label) || [];
       const extremePrices = leaderRows.map((row) => row[FIELD.price]).filter((price) => price > PRICE_MAX);
       const maxPrice = Math.max(...leaderRows.map((row) => row[FIELD.price]));
@@ -811,6 +873,8 @@
         title: "Change in median sale price by campus area",
         description: "Percent difference between valid-price median sale prices in 2024 and 2025. Positive values are increases; negative values are decreases.",
         format: percent,
+        xLabel: "Change in median sale price (%)",
+        yLabel: "Campus area",
       });
     }
 
@@ -839,6 +903,8 @@
         title: "Median days on market by campus area",
         description: "Median days from listing to contract for valid-price sales with both dates. Hover over bars for the number of sales used.",
         format: (value) => `${decimal(value)} days`,
+        xLabel: "Days from listing to contract (days)",
+        yLabel: "Campus area",
       });
     }
 
@@ -865,6 +931,8 @@
         title: "Annual property tax burden by campus area",
         description: "Total annual property tax divided by total sale price after filtering out invalid prices and tax amounts outside the specified bounds.",
         format: percent,
+        xLabel: "Annual tax as a share of sale price (%)",
+        yLabel: "Campus area",
       });
     }
 
@@ -905,6 +973,8 @@
         title: `Median sale price for homes with exactly ${beds} bedrooms`,
         description: "Median valid-price sale by city. Every city is shown, with the matching sale count in the tooltip and table.",
         format: money,
+        xLabel: "Median sale price (USD)",
+        yLabel: "City",
       });
       renderTable("q7Table", ["City", "Median sale price", "Sales"], results.map((item) => [
         item.label,
@@ -966,6 +1036,8 @@
         title: "Median days on market by city for the selected price range",
         description: "Median days from listing to contract. Only sales within the inclusive price range and with both dates are included.",
         format: (value) => `${decimal(value)} days`,
+        xLabel: "Days from listing to contract (days)",
+        yLabel: "City",
       });
       renderTable("q8Table", ["City", "Median days on market", "Sales used"], results.map((item) => [
         item.label,
@@ -1018,6 +1090,30 @@
     }
   }
 
+  const chartTooltip = rowsById("chartTooltip");
+  const chartPoint = (target) => target instanceof Element ? target.closest("[data-tooltip]") : null;
+  const positionChartTooltip = (event) => {
+    const left = Math.min(event.clientX + 12, innerWidth - chartTooltip.offsetWidth - 8);
+    const top = event.clientY + chartTooltip.offsetHeight + 24 > innerHeight
+      ? event.clientY - chartTooltip.offsetHeight - 12
+      : event.clientY + 12;
+    chartTooltip.style.left = `${Math.max(8, left)}px`;
+    chartTooltip.style.top = `${Math.max(8, top)}px`;
+  };
+  document.addEventListener("pointerover", (event) => {
+    const point = chartPoint(event.target);
+    if (!point) return;
+    chartTooltip.textContent = point.dataset.tooltip;
+    chartTooltip.hidden = false;
+    positionChartTooltip(event);
+  });
+  document.addEventListener("pointermove", (event) => {
+    if (!chartTooltip.hidden && chartPoint(event.target)) positionChartTooltip(event);
+  });
+  document.addEventListener("pointerout", (event) => {
+    if (chartPoint(event.target) && !chartPoint(event.relatedTarget)) chartTooltip.hidden = true;
+  });
+
   fetch("data/site_sales.json")
     .then((response) => {
       if (!response.ok) throw new Error(`Dataset request failed (${response.status}).`);
@@ -1032,6 +1128,7 @@
     .catch((error) => {
       console.error("Could not load the home-sales data.", error);
       rowsById("loadStatus").textContent = "The sales data could not be loaded. Please reload the page or check the published data file.";
+      rowsById("loadStatus").dataset.state = "error";
       rowsById("insightPriceNarrative").textContent = "Results are unavailable because the sales dataset could not be loaded.";
       for (let question = 1; question <= 10; question += 1) {
         setAnswer(`q${question}Answer`, "Results are unavailable because the sales dataset could not be loaded.");

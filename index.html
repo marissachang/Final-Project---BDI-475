@@ -66,7 +66,7 @@
         </svg>
         <div class="art-label art-label-bottom">A DATA STORY<br>IN TEN QUESTIONS</div>
       </div>
-      <div class="hero-footnote" id="loadStatus" role="status">Loading the sales dataset…</div>
+      <div class="hero-footnote" id="loadStatus" role="status" aria-live="polite" data-state="loading">Loading the sales dataset…</div>
     </section>
 
     <section class="overview-strip" aria-label="Study overview">
@@ -342,5 +342,6 @@
     <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p>
     <a class="back-to-top" href="#top">Back to top ↑</a>
   </footer>
+  <div id="chartTooltip" class="chart-tooltip" role="tooltip" hidden></div>
 </body>
 </html>

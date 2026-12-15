@@ -16,6 +16,7 @@
   --chart-primary: #6c9871;
   --chart-highlight: var(--orange);
   --chart-negative: #cf8062;
+  --chart-muted: #aeb8ae;
   --chart-grid: #e8ede7;
   --map-surface: #e4eee6;
   --map-marker: #4a8059;
@@ -46,6 +47,7 @@
   --red: #e18b7c;
   --chart-primary: #8eb496;
   --chart-negative: #cf8062;
+  --chart-muted: #65756a;
   --chart-grid: #3a493f;
   --map-surface: #27382d;
   --map-marker: #8eb496;
@@ -246,11 +248,30 @@ h1 em, h2 em { color: var(--green); font-weight: 400; }
 .art-path-dot { fill: #3d7050; }
 .hero-footnote {
   position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   bottom: 13px;
   left: 5.5%;
   color: #68756c;
   font-size: 10px;
 }
+.hero-footnote::before {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: var(--green);
+  content: "";
+}
+.hero-footnote[data-state="loading"]::before {
+  border: 1.5px solid var(--green);
+  border-top-color: transparent;
+  background: transparent;
+  animation: status-spin .8s linear infinite;
+}
+.hero-footnote[data-state="error"]::before { background: var(--red); }
+@keyframes status-spin { to { transform: rotate(360deg); } }
 
 .overview-strip {
   display: grid;
@@ -406,6 +427,8 @@ h1 em, h2 em { color: var(--green); font-weight: 400; }
 .map-marker { cursor: pointer; outline: none; }
 .map-marker circle { fill: var(--map-marker); stroke: var(--card); stroke-width: 2; transition: r .15s, fill .15s; }
 .map-marker text { fill: var(--map-label); font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--map-label-halo); stroke-width: 3px; stroke-linejoin: round; }
+.map-marker .map-label-hidden { opacity: 0; }
+.map-marker:hover .map-label-hidden, .map-marker:focus .map-label-hidden, .map-marker.selected .map-label-hidden { opacity: 1; }
 .map-marker:hover circle, .map-marker:focus circle, .map-marker.selected circle { fill: var(--orange); stroke: var(--card); stroke-width: 3; }
 .explorer-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .explorer-kpis > div { display: grid; gap: 3px; min-width: 0; padding: 14px; border-radius: 5px; background: var(--green-pale); text-align: center; }
@@ -425,6 +448,10 @@ h1 em, h2 em { color: var(--green); font-weight: 400; }
 .sortable-table th, .sortable-table td { width: auto; padding: 7px 5px; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
 .sortable-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-muted); color: var(--muted); }
 .sortable-table th button { padding: 3px 0; border: 0; background: transparent; color: var(--green-dark); font: inherit; font-weight: 750; text-align: left; cursor: pointer; }
+.sortable-table th button { display: inline-flex; align-items: center; gap: 5px; }
+.sort-icon { width: 12px; height: 12px; flex: 0 0 12px; overflow: visible; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+.sort-icon path { opacity: .35; }
+.sort-icon.asc .sort-up, .sort-icon.desc .sort-down { opacity: 1; }
 .sortable-table th button { transition: color .18s ease; }
 .sortable-table th button:hover { color: var(--orange); }
 .sortable-table tbody tr:hover { background: var(--green-pale); }
@@ -435,6 +462,7 @@ h1 em, h2 em { color: var(--green); font-weight: 400; }
 .sortable-table th:nth-child(5) { width: 9%; }
 .sortable-table th:nth-child(6) { width: 18%; }
 .share-note { margin: 0; color: var(--muted); font-size: 11px; text-align: right; }
+.empty-state { margin: 0; padding: 16px; border-radius: var(--radius-control); background: var(--card); color: var(--muted); font-size: 13px; }
 
 .analysis-intro {
   display: flex;
@@ -695,6 +723,7 @@ code { color: #315b43; font-size: .95em; }
 .chart .bar-neutral { fill: var(--green-pale); }
 .chart .median-dot { fill: var(--green); stroke: var(--card); stroke-width: 2; }
 .chart .mean-dot { fill: var(--chart-highlight); stroke: var(--card); stroke-width: 2; }
+.chart .muted-dot { fill: var(--chart-muted); stroke: var(--card); stroke-width: 2; }
 .chart .slope-line { stroke: #9aa99b; stroke-width: 2; }
 .chart .slope-improved { stroke: #4a8964; }
 .chart .slope-worsened { stroke: var(--chart-negative); }
@@ -703,6 +732,21 @@ code { color: #315b43; font-size: .95em; }
 .chart .median-line { stroke: var(--chart-highlight); stroke-dasharray: 5 4; stroke-width: 2; }
 .chart .hist-bar { fill: var(--chart-primary); }
 .chart .no-data { fill: #8b948d; font-size: 13px; }
+.chart-tooltip {
+  position: fixed;
+  z-index: 30;
+  max-width: 250px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
 
 @media (max-width: 760px) {
   .site-header { height: auto; min-height: 68px; flex-wrap: wrap; gap: 8px; padding: 10px 20px; }
