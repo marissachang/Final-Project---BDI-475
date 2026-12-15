@@ -18,9 +18,12 @@
       <span>FIELDNOTES <small>HOUSING INTELLIGENCE</small></span>
     </a>
     <nav aria-label="Page navigation">
+      <a href="#explorer">Explore</a>
       <a href="#questions">The questions</a>
+      <a href="#insights">Insights</a>
       <a href="#methodology">Methodology</a>
     </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
   </header>
 
   <main id="main">
@@ -70,12 +73,83 @@
       <div><span class="overview-value" id="overallMedian">—</span><span class="overview-label">median valid sale</span></div>
     </section>
 
+    <section class="explorer" id="explorer">
+      <div class="explorer-heading">
+        <div><p class="eyebrow">INTERACTIVE EXPLORER</p><h2>Find your market.</h2></div>
+        <p>Combine location, sale year, home size and features. The map, key numbers, comparison and sortable results update together.</p>
+      </div>
+      <div class="filter-layout">
+        <div class="filter-panel">
+          <h3>Filter sales</h3>
+          <div class="filter-grid">
+            <label>Campus area<select id="filterCampus"></select></label>
+            <label>City<select id="filterCity"></select></label>
+            <label>Sale year<select id="filterYear"></select></label>
+            <label>Bedrooms<select id="filterBeds"></select></label>
+            <label>Minimum price ($)<input id="filterPriceMin" type="number" step="any" inputmode="numeric"></label>
+            <label>Maximum price ($)<input id="filterPriceMax" type="number" step="any" inputmode="numeric"></label>
+            <label>Basement
+              <select id="filterBasement">
+                <option value="any">Any</option><option value="yes">Yes</option>
+                <option value="no">No</option><option value="unknown">Unknown</option>
+              </select>
+            </label>
+          </div>
+          <fieldset class="range-filter">
+            <legend>Living area (sq ft)</legend>
+            <div class="range-numbers">
+              <label for="livingMin">Minimum</label><input id="livingMin" type="number" step="1">
+              <label for="livingMax">Maximum</label><input id="livingMax" type="number" step="1">
+            </div>
+            <div class="dual-range">
+              <label class="sr-only" for="livingMinSlider">Minimum living area slider</label>
+              <input id="livingMinSlider" type="range">
+              <label class="sr-only" for="livingMaxSlider">Maximum living area slider</label>
+              <input id="livingMaxSlider" type="range">
+            </div>
+          </fieldset>
+          <button class="reset-button" id="resetFilters" type="button">Reset filters</button>
+        </div>
+
+        <div class="map-panel">
+          <div class="panel-heading"><div><p class="eyebrow">SELECT A CITY</p><h3>Sales locations</h3></div><span>City center = median sale coordinates</span></div>
+          <div class="map-frame">
+            <svg id="cityMap" viewBox="0 0 760 390" role="img" aria-label="Map of college-town cities; select a marker to filter results"></svg>
+          </div>
+        </div>
+      </div>
+      <div class="explorer-kpis" aria-live="polite">
+        <div><span id="explorerCount">—</span><small>matching sales</small></div>
+        <div><span id="explorerMedian">—</span><small>median sale price</small></div>
+        <div><span id="explorerMedianArea">—</span><small>median living area</small></div>
+        <div><span id="explorerMedianDistance">—</span><small>median miles to campus</small></div>
+      </div>
+      <section class="explorer-chart-panel" aria-labelledby="explorerChartTitle">
+        <div class="panel-heading"><div><p class="eyebrow">FILTERED MARKET SNAPSHOT</p><h3 id="explorerChartTitle">Median sale price by city</h3></div><p>Recomputed from the matching sales; the selected filters apply.</p></div>
+        <div class="chart-frame"><div id="explorerChart" class="chart"></div></div>
+      </section>
+      <section class="comparison-panel" aria-labelledby="comparisonTitle">
+        <div class="panel-heading"><div><p class="eyebrow">SIDE-BY-SIDE</p><h3 id="comparisonTitle">Compare campus areas</h3></div><p>Comparison uses the other filters, but ignores the selected campus and city.</p></div>
+        <div class="comparison-selectors">
+          <label for="compareLeft">First campus</label><select id="compareLeft"></select>
+          <span aria-hidden="true">vs.</span>
+          <label for="compareRight">Second campus</label><select id="compareRight"></select>
+        </div>
+        <div id="comparisonResults" class="comparison-results"></div>
+      </section>
+      <section class="results-panel" aria-labelledby="resultsTitle">
+        <div class="panel-heading"><div><p class="eyebrow">MATCHING SALES</p><h3 id="resultsTitle">Results table</h3></div><p id="resultsCount"></p></div>
+        <div id="explorerTable" class="explorer-table-wrap"></div>
+      </section>
+      <p class="share-note">Filter selections are saved in this page’s address. Copy the URL to share this view.</p>
+    </section>
+
     <section class="analysis-intro" id="questions">
       <div>
         <p class="eyebrow">THE ANALYSIS</p>
         <h2>Ten questions,<br><em>answered by the data.</em></h2>
       </div>
-      <p>Each finding uses the full set of recorded sales unless its question specifies another scope. Interactive questions recalculate from the data as you change the inputs.</p>
+      <p>Each finding uses the full set of recorded sales unless its question specifies another scope. The explorer’s map, chart, key numbers, comparison, and table respond to its shared filters.</p>
     </section>
 
     <div class="scope-note">
@@ -214,6 +288,26 @@
       </article>
     </div>
 
+    <section class="insights" id="insights">
+      <div class="insights-heading">
+        <p class="eyebrow">BEHIND THE ANALYSIS</p>
+        <h2>Insights</h2>
+      </div>
+      <article class="insight-card">
+        <p class="eyebrow">P1 · DATA QUALITY</p>
+        <h3>Impossible sale prices</h3>
+        <p class="insight-answer" id="insightPriceNarrative"></p>
+        <div class="table-wrap insight-table" id="insightPriceTable"></div>
+        <p class="chart-caption">Overall sale-price statistics before and after applying the site's inclusive valid-price rule.</p>
+      </article>
+      <article class="insight-card">
+        <p class="eyebrow">P2 · WORKING WITH A CODING AGENT</p>
+        <h3>Analysis and implementation in one workflow</h3>
+        <p class="insight-answer">I prefer using a coding agent for this project because it can connect the analytical question to the actual website, not just return a notebook cell. In this pass, it read the data guide before choosing a rule, checked that the page already defines valid prices as $10,000-$5,000,000 inclusive, queried the local SQLite dataset for before-and-after statistics, and added the comparison to the existing Insights section. Doing those steps in one workflow was faster than separately querying in pandas or SQL, copying results into a notebook narrative, then hand-building a webpage table.</p>
+        <p class="insight-answer">It was not safe to accept the first result blindly: one exploratory calculation accidentally skipped the median because its output-shape check also matched individual price rows. The missing statistic was caught before it was used; a direct sorted calculation produced the median for both groups and confirmed the same result. That is a concrete reason to review both code and numbers rather than trust a polished answer. A notebook would make cell-by-cell exploration familiar and easy to rerun, and I would still use SQL for a targeted aggregation. For this focused site update, I prefer the agent because it can inspect existing conventions, calculate, and integrate the output in one place, but only with checks against the source data and the site's stated rules.</p>
+      </article>
+    </section>
+
     <section class="methodology" id="methodology">
       <div class="methodology-heading">
         <p class="eyebrow">READ THE FINE PRINT</p>
@@ -226,11 +320,15 @@
         </details>
         <details>
           <summary>Why some rows are not used</summary>
-          <p>The common price scope is $10,000–$5,000,000 inclusive; Q2 and Q3 use all prices, and Q9 uses all rows with a sale date. Days on market is <code>contract_date − list_date</code>, never sale date minus list date, and blank dates are excluded. Q6 also excludes nonpositive annual tax and tax values at least 10% of sale price.</p>
+          <p>The common price scope is $10,000–$5,000,000 inclusive; Q2 and Q3 use all prices, and Q9 uses all rows with a sale date. Days on market is <code>contract_date − list_date</code>, never sale date minus list date, and blank dates are excluded rather than counted as zero. The explorer uses recorded sale dates for year, exact bedroom counts, inclusive price and living-area bounds, and excludes missing living area (and zero-square-foot records via its default 1 sq ft minimum). For the basement filter, blank values are shown as Unknown, not No. Q6 also excludes nonpositive annual tax and tax values at least 10% of sale price.</p>
         </details>
         <details>
           <summary>Important source limitations</summary>
           <p>The source contains implausible sale prices, some missing dates and tax values, and repeated street addresses. Each row remains a separate sale; <code>listing_id</code>, not address, is the key. Assessed value is not sale price, and <code>home_type</code> is unreliable, so neither is used to classify homes here.</p>
+        </details>
+        <details>
+          <summary>Dataset citation</summary>
+          <p>College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. See the <a href="docs/data_description_sheet.md">data description sheet</a> for field definitions and known limitations.</p>
         </details>
       </div>
     </section>
