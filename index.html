@@ -7,7 +7,9 @@
   <meta name="description" content="Ten data-driven answers about home sales across 18 college-town communities and 11 campus areas.">
   <title>College-town home sales | Market signals</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -18,10 +20,12 @@
       <span>FIELDNOTES <small>HOUSING INTELLIGENCE</small></span>
     </a>
     <nav aria-label="Page navigation">
+      <a href="#explore">Explore</a>
       <a href="#questions">The questions</a>
       <a href="#insights">Insights</a>
       <a href="#methodology">Methodology</a>
     </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">Dark mode</button>
   </header>
 
   <main id="main">
@@ -69,6 +73,113 @@
       <div><span class="overview-value" id="cityCount">—</span><span class="overview-label">cities &amp; towns</span></div>
       <div><span class="overview-value" id="campusCount">—</span><span class="overview-label">campus areas</span></div>
       <div><span class="overview-value" id="overallMedian">—</span><span class="overview-label">median valid sale</span></div>
+    </section>
+
+    <section class="explore-section" id="explore">
+      <div class="explore-heading">
+        <div>
+          <p class="eyebrow">YOUR MARKET, YOUR FILTERS</p>
+          <h2>Explore the sales.</h2>
+        </div>
+        <div class="explore-actions">
+          <p>Adjust the filters to compare valid-price sales. Your selections are saved in this page’s address so you can share the view.</p>
+          <button class="secondary-button" id="shareView" type="button">Copy share link</button>
+        </div>
+      </div>
+
+      <div class="explore-filter-panel">
+        <div class="filter-grid">
+          <label>Campus area
+            <select id="filterCampus"><option value="">All campus areas</option></select>
+          </label>
+          <label>City
+            <select id="filterCity"><option value="">All cities</option></select>
+          </label>
+          <label>Sale year
+            <select id="filterYear"><option value="">All years</option></select>
+          </label>
+          <label>Bedrooms
+            <select id="filterBeds"><option value="">Any bedroom count</option></select>
+          </label>
+          <label>Minimum price
+            <span class="input-with-prefix"><span>$</span><input id="filterPriceMin" type="number" min="10000" max="5000000" step="1000" value="10000"></span>
+          </label>
+          <label>Maximum price
+            <span class="input-with-prefix"><span>$</span><input id="filterPriceMax" type="number" min="10000" max="5000000" step="1000" value="5000000"></span>
+          </label>
+        </div>
+
+        <fieldset class="range-filter">
+          <legend>Living area range <span>(square feet)</span></legend>
+          <div class="range-inputs">
+            <label>Minimum
+              <input id="filterAreaMin" type="number" min="0" step="100" value="0">
+            </label>
+            <div class="dual-range">
+              <input id="filterAreaMinRange" type="range" min="0" max="121392" step="100" value="0" aria-label="Minimum living area slider">
+              <input id="filterAreaMaxRange" type="range" min="0" max="121392" step="100" value="121392" aria-label="Maximum living area slider">
+            </div>
+            <label>Maximum
+              <input id="filterAreaMax" type="number" min="0" step="100" value="121392">
+            </label>
+          </div>
+          <p class="control-hint">Homes missing living-area data are omitted when filtering by this range.</p>
+        </fieldset>
+
+        <fieldset class="feature-filters">
+          <legend>Home features <span>(blank source values stay Unknown)</span></legend>
+          <label>Garage
+            <select id="filterGarage"><option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option></select>
+          </label>
+          <label>Basement
+            <select id="filterBasement"><option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option></select>
+          </label>
+          <label>Fireplace
+            <select id="filterFireplace"><option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option></select>
+          </label>
+          <button class="text-button" id="resetExplore" type="button">Reset filters</button>
+        </fieldset>
+      </div>
+
+      <div class="explore-metrics" aria-live="polite">
+        <div><span class="metric-label">Matching sales</span><strong id="exploreCount">—</strong></div>
+        <div><span class="metric-label">Median sale price</span><strong id="exploreMedianPrice">—</strong></div>
+        <div><span class="metric-label">Median days on market</span><strong id="exploreMedianDays">—</strong></div>
+        <div><span class="metric-label">Median distance to campus</span><strong id="exploreMedianMiles">—</strong></div>
+      </div>
+
+      <div class="explore-panels">
+        <section class="explore-panel map-panel" aria-labelledby="mapHeading">
+          <div class="panel-heading">
+            <div><p class="eyebrow">PICK A PLACE</p><h3 id="mapHeading">Sales by city</h3></div>
+            <span class="panel-note">Markers use each city’s median sale coordinates</span>
+          </div>
+          <div id="exploreMap" role="application" aria-label="Interactive map of college-town cities"></div>
+          <div id="mapFallback" class="map-fallback" hidden></div>
+          <p class="map-attribution">Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>. Select a marker to filter by city.</p>
+        </section>
+
+        <section class="explore-panel compare-panel" aria-labelledby="compareHeading">
+          <div class="panel-heading">
+            <div><p class="eyebrow">COMPARE MARKETS</p><h3 id="compareHeading">Two cities, side by side</h3></div>
+          </div>
+          <p class="compare-note">Comparison uses the active filters other than the Explore city selection.</p>
+          <div class="compare-selectors">
+            <label>City one<select id="compareCityA"></select></label>
+            <span aria-hidden="true">vs.</span>
+            <label>City two<select id="compareCityB"></select></label>
+          </div>
+          <div class="comparison-results" id="comparisonResults" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="explore-panel results-panel" aria-labelledby="resultsHeading">
+        <div class="panel-heading">
+          <div><p class="eyebrow">FILTERED RESULTS</p><h3 id="resultsHeading">City snapshot</h3></div>
+          <span class="panel-note">Select a column heading to sort</span>
+        </div>
+        <div class="table-wrap explore-table-wrap" id="exploreTable"></div>
+      </section>
     </section>
 
     <section class="analysis-intro" id="questions">
@@ -233,8 +344,8 @@
               <tr><th scope="col">Price scope</th><th scope="col">Sales</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Mean gap</th><th scope="col">Mean rank</th></tr>
             </thead>
             <tbody>
-              <tr><td>All prices</td><td>2,814</td><td>$491,377</td><td>$370,000</td><td>32.8%</td><td>9</td></tr>
-              <tr><td>$10,000–$5,000,000 inclusive</td><td>2,805</td><td>$455,639</td><td>$370,000</td><td>23.1%</td><td>11</td></tr>
+              <tr><td data-label="Price scope">All prices</td><td data-label="Sales">2,814</td><td data-label="Mean">$491,377</td><td data-label="Median">$370,000</td><td data-label="Mean gap">32.8%</td><td data-label="Mean rank">9</td></tr>
+              <tr><td data-label="Price scope">$10,000–$5,000,000 inclusive</td><td data-label="Sales">2,805</td><td data-label="Mean">$455,639</td><td data-label="Median">$370,000</td><td data-label="Mean gap">23.1%</td><td data-label="Mean rank">11</td></tr>
             </tbody>
           </table>
         </div>
@@ -260,7 +371,7 @@
         </details>
         <details>
           <summary>Why some rows are not used</summary>
-          <p>The common price scope is $10,000–$5,000,000 inclusive; Q2 and Q3 use all prices, and Q9 uses all rows with a sale date. Days on market is <code>contract_date − list_date</code>, never sale date minus list date, and blank dates are excluded. Q6 also excludes nonpositive annual tax and tax values at least 10% of sale price.</p>
+          <p>The common price scope is $10,000–$5,000,000 inclusive; Q2 and Q3 use all prices, and Q9 uses all rows with a sale date. Days on market is <code>contract_date − list_date</code>, never sale date minus list date, and blank dates are excluded. Missing living-area values are omitted from the Explore living-area range. Blank garage, basement, and fireplace values remain Unknown, not No. Q6 also excludes nonpositive annual tax and tax values at least 10% of sale price.</p>
         </details>
         <details>
           <summary>Important source limitations</summary>
