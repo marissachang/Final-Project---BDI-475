@@ -19,6 +19,7 @@
     </a>
     <nav aria-label="Page navigation">
       <a href="#questions">The questions</a>
+      <a href="#insights">Insights</a>
       <a href="#methodology">Methodology</a>
     </nav>
   </header>
@@ -213,6 +214,39 @@
         <p class="chart-caption">Distance distribution of qualifying sales · median marked · valid-price sales</p>
       </article>
     </div>
+
+    <section class="insights-section" id="insights">
+      <div class="insights-heading">
+        <p class="eyebrow">REFLECTIONS</p>
+        <h2>Insights</h2>
+        <p>What the data rules changed, and what it was like to build this analysis with a coding agent.</p>
+      </div>
+
+      <article class="insight-card">
+        <div class="insight-label"><span class="question-number">P1</span><p class="eyebrow">DATA QUALITY · PRICE OUTLIERS</p></div>
+        <h3>A consistent price scope changes the mean more than the median.</h3>
+        <p>I addressed the dataset’s implausible sale prices with the project’s valid-price rule: include sale prices from $10,000 to $5,000,000, inclusive. This is a consistent analysis scope, not a claim that every excluded sale is false; some high-priced homes may be real luxury properties. Of 35,442 records, 40 fall below the minimum and 31 exceed the maximum, leaving 35,371 valid-price sales. The effect is especially clear in Athens, GA, which has four sales above $5 million, including one at $81.51 million. With every price included, Athens’ mean is $491,377 and its median is $370,000, a mean-over-median gap of 32.8%. Under the valid-price rule, its mean falls to $455,639 while the median remains $370,000, reducing the gap to 23.1%. Athens also moves from rank 9 to rank 11 by city mean when outliers are excluded. The median is unchanged because those extreme values sit in the upper tail; the mean responds directly to their magnitude. The comparison below shows the rule’s effect on both the summary and ranking.</p>
+        <div class="table-wrap insight-table-wrap">
+          <table class="result-table insight-table">
+            <caption>Athens, GA: all recorded prices compared with the valid-price scope</caption>
+            <thead>
+              <tr><th scope="col">Price scope</th><th scope="col">Sales</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Mean gap</th><th scope="col">Mean rank</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>All prices</td><td>2,814</td><td>$491,377</td><td>$370,000</td><td>32.8%</td><td>9</td></tr>
+              <tr><td>$10,000–$5,000,000 inclusive</td><td>2,805</td><td>$455,639</td><td>$370,000</td><td>23.1%</td><td>11</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="chart-caption insight-caption">Mean gap = (mean − median) ÷ median. City mean rank is descending; rank 1 is highest.</p>
+      </article>
+
+      <article class="insight-card">
+        <div class="insight-label"><span class="question-number">P2</span><p class="eyebrow">PROCESS · HUMAN CHECKS</p></div>
+        <h3>Fast to build the product; still necessary to verify the analysis.</h3>
+        <p>Using a coding agent felt different from working through a pandas or SQL notebook because the work moved directly from the calculations into a functioning public-facing product. Rather than writing a sequence of exploratory cells, I had the agent build the data preparation script, page layout, charts, interactive controls, and written answers together. That made it faster to check how a visitor would actually use Q7–Q10: I changed the bedroom count, price bounds, city and year, and campus budget, then verified that both the answers and charts updated while Q1–Q6 stayed fixed. The agent did make a mistake: its first Q2 answer contained a malformed JavaScript template expression. A `node --check` run caught the syntax error before the page went live, and it was fixed before browser testing. I also had to check the published site after the first draft, because the still-unmerged pull request meant Pages was showing the old placeholder. A notebook would make quick one-off calculations and exploratory plots more direct, but my preference for this project is the coding agent for turning verified analysis into an interactive site—paired with independent numeric checks and browser testing.</p>
+      </article>
+    </section>
 
     <section class="methodology" id="methodology">
       <div class="methodology-heading">

@@ -4,7 +4,7 @@ An interactive, data-driven look at home sale prices, market speed, property tax
 
 ## What this site is for
 
-The site answers ten business questions about 35,442 recorded home sales across 18 cities and towns and 11 campus areas. Questions Q1–Q6 show fixed results; Q7–Q10 recalculate their charts and written answers as visitors change the inputs.
+The site answers ten business questions about 35,442 recorded home sales across 18 cities and towns and 11 campus areas. Questions Q1–Q6 show fixed results; Q7–Q10 recalculate their charts and written answers as visitors change the inputs. An Insights section explains the effect of the valid-price rule and reflects on the coding-agent workflow.
 
 ## Live site
 
