@@ -21,6 +21,13 @@ FIELDS = (
     "sale_price",
     "beds",
     "tax_annual_amount",
+    "latitude",
+    "longitude",
+    "living_area_sqft",
+    "year_built",
+    "has_basement",
+    "has_garage",
+    "has_fireplace",
 )
 
 
@@ -51,6 +58,13 @@ def main():
                     number(row["sale_price"], int),
                     number(row["beds"], int),
                     number(row["tax_annual_amount"], float),
+                    number(row["latitude"], float),
+                    number(row["longitude"], float),
+                    number(row["living_area_sqft"], int),
+                    number(row["year_built"], int),
+                    number(row["has_basement"], int),
+                    number(row["has_garage"], int),
+                    number(row["has_fireplace"], int),
                 ]
             )
 
