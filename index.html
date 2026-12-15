@@ -19,6 +19,7 @@
     </a>
     <nav aria-label="Page navigation">
       <a href="#questions">The questions</a>
+      <a href="#insights">Insights</a>
       <a href="#methodology">Methodology</a>
     </nav>
   </header>
@@ -213,6 +214,26 @@
         <p class="chart-caption">Distance distribution of qualifying sales · median marked · valid-price sales</p>
       </article>
     </div>
+
+    <section class="insights" id="insights">
+      <div class="insights-heading">
+        <p class="eyebrow">BEHIND THE ANALYSIS</p>
+        <h2>Insights</h2>
+      </div>
+      <article class="insight-card">
+        <p class="eyebrow">P1 · DATA QUALITY</p>
+        <h3>Impossible sale prices</h3>
+        <p class="insight-answer" id="insightPriceNarrative"></p>
+        <div class="table-wrap insight-table" id="insightPriceTable"></div>
+        <p class="chart-caption">Overall sale-price statistics before and after applying the site's inclusive valid-price rule.</p>
+      </article>
+      <article class="insight-card">
+        <p class="eyebrow">P2 · WORKING WITH A CODING AGENT</p>
+        <h3>Analysis and implementation in one workflow</h3>
+        <p class="insight-answer">I prefer using a coding agent for this project because it can connect the analytical question to the actual website, not just return a notebook cell. In this pass, it read the data guide before choosing a rule, checked that the page already defines valid prices as $10,000-$5,000,000 inclusive, queried the local SQLite dataset for before-and-after statistics, and added the comparison to the existing Insights section. Doing those steps in one workflow was faster than separately querying in pandas or SQL, copying results into a notebook narrative, then hand-building a webpage table.</p>
+        <p class="insight-answer">It was not safe to accept the first result blindly: one exploratory calculation accidentally skipped the median because its output-shape check also matched individual price rows. The missing statistic was caught before it was used; a direct sorted calculation produced the median for both groups and confirmed the same result. That is a concrete reason to review both code and numbers rather than trust a polished answer. A notebook would make cell-by-cell exploration familiar and easy to rerun, and I would still use SQL for a targeted aggregation. For this focused site update, I prefer the agent because it can inspect existing conventions, calculate, and integrate the output in one place, but only with checks against the source data and the site's stated rules.</p>
+      </article>
+    </section>
 
     <section class="methodology" id="methodology">
       <div class="methodology-heading">

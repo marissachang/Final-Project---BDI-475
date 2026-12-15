@@ -372,6 +372,41 @@ h1 em, h2 em { color: var(--green); font-weight: 400; }
 .result-table tbody tr:first-child td { color: var(--green-dark); font-weight: 700; }
 .result-table tbody tr:hover { background: #f4f7f1; }
 
+.insights {
+  display: grid;
+  gap: 20px;
+  margin: 82px 0 75px;
+}
+.insights-heading h2 {
+  margin: 0;
+  color: var(--green-dark);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 4vw, 45px);
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+.insight-card {
+  min-width: 0;
+  padding: 27px 30px 21px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.insight-card h3 {
+  margin: 0;
+  color: var(--green-dark);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 500;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+.insight-answer { max-width: 930px; margin: 16px 0 12px; color: #45554a; font-size: 13px; }
+.insight-table { margin-left: 0; }
+.insight-card .chart-caption { margin-left: 0; }
+
 .methodology {
   display: grid;
   grid-template-columns: .8fr 1.2fr;
@@ -443,6 +478,8 @@ code { color: #315b43; font-size: .95em; }
   .question-heading { gap: 11px; }
   .question-number { flex-basis: 36px; width: 36px; height: 36px; }
   .answer, .controls, .table-wrap, .chart-caption { margin-left: 47px; }
+  .insight-card { padding: 22px 17px 18px; }
+  .insight-table, .insight-card .chart-caption { margin-left: 0; }
   .controls-inline > label:not(:first-child) { margin-left: 0; }
   .controls-inline { align-items: end; }
   .controls-inline select { min-width: 150px; }

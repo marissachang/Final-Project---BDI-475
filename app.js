@@ -338,6 +338,7 @@
     rowsById("overallMedian").textContent = money(median(sortedValidPrices));
     rowsById("loadStatus").textContent = `${integer.format(data.length)} sales loaded · all figures computed from the dataset`;
 
+    renderInsights(data);
     renderQ1(validCityGroups);
     renderQ2(cityGroups);
     renderQ3(cityGroups, validCityGroups);
@@ -354,6 +355,26 @@
     ["q9City", "q9Year"].forEach((id) => rowsById(id).addEventListener("change", updateQ9));
     ["q10Campus", "q10Budget", "q10Beds"].forEach((id) =>
       rowsById(id).addEventListener(id === "q10Campus" ? "change" : "input", updateQ10));
+
+    function renderInsights(records) {
+      const allPrices = records.map((row) => row[FIELD.price]);
+      const validPrices = records.filter(isValidPrice).map((row) => row[FIELD.price]);
+      const belowFloor = allPrices.filter((price) => price < PRICE_MIN).length;
+      const belowOneThousand = allPrices.filter((price) => price < 1000).length;
+      const aboveCeiling = allPrices.filter((price) => price > PRICE_MAX).length;
+      const mean = (prices) => prices.reduce((sum, price) => sum + price, 0) / prices.length;
+      const excluded = belowFloor + aboveCeiling;
+      const allMedian = median(allPrices);
+      const validMedian = median(validPrices);
+      const allMean = mean(allPrices);
+      const validMean = mean(validPrices);
+
+      setAnswer("insightPriceNarrative", `One issue I chose is implausible <code>sale_price</code> values. The data description warns that values include zero-dollar sales and records as high as ${money(Math.max(...allPrices))}, so I applied the site's stated valid-price rule: keep ${money(PRICE_MIN)}-${money(PRICE_MAX)}, inclusive, and exclude values outside it. I compared all recorded sale prices with the filtered set and changed no other rows. This removes <strong>${integer.format(excluded)} sales</strong> (<strong>${integer.format(belowFloor)}</strong> below $10,000, including <strong>${integer.format(belowOneThousand)}</strong> below $1,000, and <strong>${integer.format(aboveCeiling)}</strong> above $5 million) from ${integer.format(records.length)} records. The median is <strong>${money(allMedian)}</strong> before and <strong>${money(validMedian)}</strong> after, while the mean falls from <strong>${money(allMean)}</strong> to <strong>${money(validMean)}</strong>, a decrease of <strong>${money(allMean - validMean)}</strong>. This contrast shows the effect: the extreme tail pulls the average upward, but it does not move the middle sale in this dataset. The median staying unchanged does not make the bad records harmless: the ceiling keeps huge outliers from distorting city mean comparisons, and the floor avoids treating zero or token amounts as ordinary home sales. The table shows both estimators and sample sizes, making the cleaning decision and its effect visible. These cutoffs are a transparent working rule, not proof that every retained sale price is accurate.`);
+      renderTable("insightPriceTable", ["Price scope", "Sales", "Median sale price", "Mean sale price"], [
+        ["All recorded prices", integer.format(allPrices.length), money(allMedian), money(allMean)],
+        [`${money(PRICE_MIN)}-${money(PRICE_MAX)} inclusive`, integer.format(validPrices.length), money(validMedian), money(validMean)],
+      ]);
+    }
 
     function renderQ1(groups) {
       const summaries = [...groups].map(([label, records]) => ({
@@ -677,6 +698,7 @@
     .catch((error) => {
       console.error("Could not load the home-sales data.", error);
       rowsById("loadStatus").textContent = "The sales data could not be loaded. Please reload the page or check the published data file.";
+      rowsById("insightPriceNarrative").textContent = "Results are unavailable because the sales dataset could not be loaded.";
       for (let question = 1; question <= 10; question += 1) {
         setAnswer(`q${question}Answer`, "Results are unavailable because the sales dataset could not be loaded.");
       }
