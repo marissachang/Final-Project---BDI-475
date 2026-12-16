@@ -30,6 +30,8 @@ Repeated street addresses remain separate sales; `listing_id` is the dataset key
 
 Plain HTML, CSS, and JavaScript for the site and SVG charts; Python 3 standard library (`csv`, `json`, and `pathlib`) to create the compact site data file. Leaflet is loaded from its public CDN for the interactive map, with OpenStreetMap tiles and attribution. No framework, build step, or server-side code is used.
 
+Coding agent/model: GitHub Copilot; model: Auto (dynamically selected).
+
 ## Citation
 
 College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.

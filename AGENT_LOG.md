@@ -44,3 +44,9 @@ Copy this outline for each entry:
   ```
 - **Agent produced:** Added an Insights section with two 150–300-word reflections and a table comparing Athens, GA mean, median, mean gap, and rank before and after the valid-price rule. Added a navigation link and documented the section in the README.
 - **Checked or changed:** Recomputed the Athens values and valid-price counts from `data/site_sales.json`; verified both written answers are within the requested word range. Loaded the site in a browser and confirmed the section, comparison table, and original Q1 data render.
+
+## 2026-12-16: Final review before submission
+
+- **Asked:** "P2 reads like the agent writing about itself. It says things like \"In this pass, it read the data guide,\" and it mentions a \"local SQLite dataset,\" but your README says the site uses a JSON file. The rubric wants your own experience, with specific examples. Rewrite it in first person with one or two moments from your real workflow, and make sure the tools it names match what you built."
+- **Agent produced:** Rewrote P2 around first-person examples from the documented workflow, named the JSON/Python tools used by the site, and added the coding agent and model-selection mode to the README.
+- **Checked or changed:** Confirmed P1 has 150–300 words and a comparison table, Q2 explains the leading city's extreme-price tail, and the README names GitHub Copilot with Auto model selection.

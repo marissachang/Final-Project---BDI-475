@@ -17,10 +17,10 @@
     tax: 9,
     latitude: 10,
     longitude: 11,
-    yearBuilt: 12,
-    livingArea: 13,
-    garage: 14,
-    basement: 15,
+    livingArea: 12,
+    yearBuilt: 13,
+    basement: 14,
+    garage: 15,
     fireplace: 16,
   };
   const currency = new Intl.NumberFormat("en-US", {
@@ -77,7 +77,7 @@
   const priceClass = (row) => row.value === null || row.lowlight
     ? "bar-neutral"
     : (row.highlight ? "bar-highlight" : "bar");
-  const tooltip = (value) => `<title>${escapeHtml(value)}</title>`;
+  const tooltip = (value) => escapeHtml(value);
 
   function renderBars(id, data, options) {
     const target = rowsById(id);
@@ -86,16 +86,18 @@
     const right = 135;
     const top = 38;
     const rowHeight = 31;
-    const height = top + data.length * rowHeight + 42;
+    const height = top + data.length * rowHeight + 68;
     const plotWidth = width - left - right;
     const max = Math.max(0, ...data.map((item) => item.value ?? 0)) || 1;
     let svg = svgOpen(width, height, options.title, options.description);
 
     for (let tick = 0; tick <= 4; tick += 1) {
       const x = left + (plotWidth * tick) / 4;
-      svg += svgLine(x, top - 8, x, height - 31);
-      svg += svgText(x, height - 8, options.format((max * tick) / 4), "axis-label", "middle");
+      svg += svgLine(x, top - 8, x, height - 57);
+      svg += svgText(x, height - 31, options.format((max * tick) / 4), "axis-label", "middle");
     }
+    svg += svgText(left + plotWidth / 2, height - 7, options.xLabel, "axis-label", "middle");
+    svg += `<text class="axis-label" transform="translate(17 ${top + data.length * rowHeight / 2}) rotate(-90)" text-anchor="middle">${escapeHtml(options.yLabel)}</text>`;
 
     data.forEach((item, index) => {
       const y = top + index * rowHeight;
@@ -104,7 +106,8 @@
       const label = item.label;
       svg += svgText(left - 13, y + 13, label, "city-label", "end");
       if (value !== null) {
-        svg += `<rect class="${priceClass(item)}" x="${left}" y="${y}" width="${barWidth}" height="17" rx="3">${tooltip(item.detail || `${label}: ${options.format(value)}`)}</rect>`;
+        const detail = item.detail || `${label}: ${options.format(value)}`;
+        svg += `<rect class="${priceClass(item)}" x="${left}" y="${y}" width="${barWidth}" height="17" rx="3" data-tooltip="${tooltip(detail)}" aria-label="${tooltip(detail)}"/>`;
         svg += svgText(Math.min(left + barWidth + 8, width - right + 8), y + 13, options.format(value), "value-label");
       } else {
         svg += svgText(left + 8, y + 13, item.emptyLabel || "—", "axis-label");
@@ -119,7 +122,7 @@
     const right = 135;
     const top = 42;
     const rowHeight = 31;
-    const height = top + data.length * rowHeight + 42;
+    const height = top + data.length * rowHeight + 68;
     const plotWidth = width - left - right;
     const maxAbs = Math.max(0.1, ...data.map((item) => Math.abs(item.value ?? 0)));
     const center = left + plotWidth / 2;
@@ -128,9 +131,11 @@
 
     [-1, -0.5, 0, 0.5, 1].forEach((fraction) => {
       const x = center + halfWidth * fraction;
-      svg += svgLine(x, top - 10, x, height - 30, fraction === 0 ? "grid-line median-line" : "grid-line");
-      svg += svgText(x, height - 8, options.format(maxAbs * fraction), "axis-label", "middle");
+      svg += svgLine(x, top - 10, x, height - 57, fraction === 0 ? "grid-line median-line" : "grid-line");
+      svg += svgText(x, height - 31, options.format(maxAbs * fraction), "axis-label", "middle");
     });
+    svg += svgText(center, height - 7, options.xLabel, "axis-label", "middle");
+    svg += `<text class="axis-label" transform="translate(17 ${top + data.length * rowHeight / 2}) rotate(-90)" text-anchor="middle">${escapeHtml(options.yLabel)}</text>`;
 
     data.forEach((item, index) => {
       const y = top + index * rowHeight;
@@ -142,7 +147,8 @@
       const length = (Math.abs(item.value) / maxAbs) * halfWidth;
       const x = item.value < 0 ? center - length : center;
       const cls = item.value < 0 ? "bar-negative" : (item.highlight ? "bar-highlight" : "bar");
-      svg += `<rect class="${cls}" x="${x}" y="${y}" width="${length}" height="17" rx="3">${tooltip(item.detail || `${item.label}: ${options.format(item.value)}`)}</rect>`;
+      const detail = item.detail || `${item.label}: ${options.format(item.value)}`;
+      svg += `<rect class="${cls}" x="${x}" y="${y}" width="${length}" height="17" rx="3" data-tooltip="${tooltip(detail)}" aria-label="${tooltip(detail)}"/>`;
       const labelX = item.value < 0 ? Math.max(left + 2, x - 8) : x + length + 8;
       svg += svgText(labelX, y + 13, options.format(item.value), "value-label", item.value < 0 ? "end" : "start");
     });
@@ -155,7 +161,7 @@
     const right = 95;
     const top = 48;
     const rowHeight = 31;
-    const height = top + data.length * rowHeight + 46;
+    const height = top + data.length * rowHeight + 72;
     const plotWidth = width - left - right;
     const values = data.flatMap((item) => [item.mean, item.median]).filter((value) => value > 0);
     const low = Math.min(...values);
@@ -173,9 +179,11 @@
     if (powers.length < 2) powers.push(low, high);
     [...new Set(powers)].forEach((value) => {
       const x = xFor(value);
-      svg += svgLine(x, top - 10, x, height - 33);
-      svg += svgText(x, height - 10, money(value), "axis-label", "middle");
+      svg += svgLine(x, top - 10, x, height - 54);
+      svg += svgText(x, height - 29, money(value), "axis-label", "middle");
     });
+    svg += svgText(left + plotWidth / 2, height - 7, "Sale price (USD, logarithmic scale)", "axis-label", "middle");
+    svg += `<text class="axis-label" transform="translate(15 ${top + data.length * rowHeight / 2}) rotate(-90)" text-anchor="middle">City</text>`;
 
     data.forEach((item, index) => {
       const y = top + index * rowHeight + 7;
@@ -183,8 +191,10 @@
       const xMean = xFor(item.mean);
       svg += svgText(left - 16, y + 4, item.label, "city-label", "end");
       svg += svgLine(xMedian, y, xMean, y, "slope-line");
-      svg += `<circle class="median-dot" cx="${xMedian}" cy="${y}" r="6">${tooltip(`${item.label} median: ${money(item.median)}`)}</circle>`;
-      svg += `<circle class="mean-dot" cx="${xMean}" cy="${y}" r="6">${tooltip(`${item.label} mean: ${money(item.mean)}`)}</circle>`;
+      const medianDetail = `${item.label} median: ${money(item.median)}`;
+      const meanDetail = `${item.label} mean: ${money(item.mean)}`;
+      svg += `<circle class="median-dot" cx="${xMedian}" cy="${y}" r="6" data-tooltip="${tooltip(medianDetail)}" aria-label="${tooltip(medianDetail)}"/>`;
+      svg += `<circle class="${item.highlight ? "mean-dot" : "muted-dot"}" cx="${xMean}" cy="${y}" r="6" data-tooltip="${tooltip(meanDetail)}" aria-label="${tooltip(meanDetail)}"/>`;
     });
     svg += `<circle class="median-dot" cx="${left + 2}" cy="18" r="5"/>${svgText(left + 13, 22, "Median", "axis-label")}`;
     svg += `<circle class="mean-dot" cx="${left + 88}" cy="18" r="5"/>${svgText(left + 99, 22, "Mean", "axis-label")}`;
@@ -202,6 +212,7 @@
     let svg = svgOpen(width, height, "City mean-price ranks before and after the valid-price rule", "Slope chart. Lower rank numbers mean a higher mean sale price. Lines show rank movement from all rows to valid-price rows.");
     svg += svgText(first, 22, "ALL PRICES", "axis-label", "middle");
     svg += svgText(second, 22, "VALID PRICES", "axis-label", "middle");
+    svg += svgText((first + second) / 2, 45, "Mean sale-price rank · 1 = highest", "axis-label", "middle");
 
     data.forEach((item, index) => {
       const y = top + index * rowHeight;
@@ -211,8 +222,10 @@
       const lineClass = difference > 0 ? "slope-line slope-improved" : (difference < 0 ? "slope-line slope-worsened" : "slope-line");
       svg += svgText(leftName, yAll + 4, item.label, "city-label", "end");
       svg += svgLine(first, yAll, second, yValid, lineClass);
-      svg += `<circle class="${difference > 0 ? "median-dot" : "mean-dot"}" cx="${first}" cy="${yAll}" r="5">${tooltip(`${item.label}: all rows rank ${item.allRank}`)}</circle>`;
-      svg += `<circle class="${difference > 0 ? "median-dot" : "mean-dot"}" cx="${second}" cy="${yValid}" r="5">${tooltip(`${item.label}: valid-price rank ${item.validRank}`)}</circle>`;
+      const allDetail = `${item.label}: all rows rank ${item.allRank}`;
+      const validDetail = `${item.label}: valid-price rank ${item.validRank}`;
+      svg += `<circle class="${difference > 0 ? "median-dot" : "mean-dot"}" cx="${first}" cy="${yAll}" r="5" data-tooltip="${tooltip(allDetail)}" aria-label="${tooltip(allDetail)}"/>`;
+      svg += `<circle class="${difference > 0 ? "median-dot" : "mean-dot"}" cx="${second}" cy="${yValid}" r="5" data-tooltip="${tooltip(validDetail)}" aria-label="${tooltip(validDetail)}"/>`;
       svg += svgText(first - 11, yAll + 4, item.allRank, "value-label", "end");
       svg += svgText(second + 11, yValid + 4, item.validRank, "value-label");
     });
@@ -241,12 +254,15 @@
       svg += svgLine(left, y, width - right, y);
       svg += svgText(left - 10, y + 4, integer.format(value), "axis-label", "end");
     }
+    svg += `<text class="axis-label" transform="translate(15 ${height / 2}) rotate(-90)" text-anchor="middle">Sales closed</text>`;
+    svg += svgText(width / 2, height - 3, "Sale month", "axis-label", "middle");
     const points = values.map((value, index) => `${xFor(index)},${yFor(value)}`).join(" ");
     svg += `<polyline class="month-line" points="${points}"/>`;
     values.forEach((value, index) => {
       const x = xFor(index);
       const y = yFor(value);
-      svg += `<circle class="month-point" cx="${x}" cy="${y}" r="5">${tooltip(`${labels[index]}: ${integer.format(value)} sales`)}</circle>`;
+      const detail = `${labels[index]}: ${integer.format(value)} sales`;
+      svg += `<circle class="month-point" cx="${x}" cy="${y}" r="5" data-tooltip="${tooltip(detail)}" aria-label="${tooltip(detail)}"/>`;
       svg += svgText(x, y - 11, integer.format(value), "value-label", "middle");
       svg += svgText(x, height - 24, labels[index], "axis-label", "middle");
     });
@@ -283,12 +299,14 @@
       svg += svgLine(left, y, width - right, y);
       svg += svgText(left - 10, y + 4, integer.format(value), "axis-label", "end");
     }
+    svg += `<text class="axis-label" transform="translate(15 ${height / 2}) rotate(-90)" text-anchor="middle">Sales</text>`;
     const binWidth = plotWidth / binCount;
     bins.forEach((count, index) => {
       const barHeight = (count / maxAxis) * plotHeight;
       const x = left + index * binWidth + 2;
       const y = top + plotHeight - barHeight;
-      svg += `<rect class="hist-bar" x="${x}" y="${y}" width="${binWidth - 4}" height="${barHeight}" rx="2">${tooltip(`${index}–${index + 1} miles: ${integer.format(count)} sales`)}</rect>`;
+      const detail = `${index}–${index + 1} miles: ${integer.format(count)} sales`;
+      svg += `<rect class="hist-bar" x="${x}" y="${y}" width="${binWidth - 4}" height="${barHeight}" rx="2" data-tooltip="${tooltip(detail)}" aria-label="${tooltip(detail)}"/>`;
       svg += svgText(x + binWidth / 2, height - 24, `${index}–${index + 1}`, "axis-label", "middle");
     });
     const medianX = xFor(Math.min(binCount, Math.max(0, medianValue)));
@@ -304,8 +322,7 @@
       return;
     }
     const header = headings.map((heading) => `<th scope="col">${escapeHtml(heading)}</th>`).join("");
-    const body = dataRows.map((row) => `<tr>${row.map((cell, index) =>
-      `<td data-label="${escapeHtml(headings[index])}">${escapeHtml(cell)}</td>`).join("")}</tr>`).join("");
+    const body = dataRows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("");
     rowsById(id).innerHTML = `<table class="result-table"><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>`;
   }
 
@@ -326,6 +343,7 @@
   function initialize(data) {
     const cityGroups = group(data, cityName);
     const campusGroups = group(data, (row) => row[FIELD.campus]);
+    setupExplorer(data, cityGroups, campusGroups);
     const validRows = data.filter(isValidPrice);
     const validCityGroups = group(validRows, cityName);
     const cities = [...cityGroups.keys()].sort((a, b) => a.localeCompare(b));
@@ -345,6 +363,7 @@
     rowsById("campusCount").textContent = integer.format(campuses.length);
     rowsById("overallMedian").textContent = money(median(sortedValidPrices));
     rowsById("loadStatus").textContent = `${integer.format(data.length)} sales loaded · all figures computed from the dataset`;
+    rowsById("loadStatus").dataset.state = "loaded";
 
     renderQ1(validCityGroups);
     renderQ2(cityGroups);
@@ -356,13 +375,378 @@
     updateQ8();
     updateQ9();
     updateQ10();
-    setupExplore(data, cities, campuses);
 
     rowsById("q7Beds").addEventListener("input", updateQ7);
     ["q8Min", "q8Max"].forEach((id) => rowsById(id).addEventListener("input", updateQ8));
     ["q9City", "q9Year"].forEach((id) => rowsById(id).addEventListener("change", updateQ9));
     ["q10Campus", "q10Budget", "q10Beds"].forEach((id) =>
       rowsById(id).addEventListener(id === "q10Campus" ? "change" : "input", updateQ10));
+
+    function setupExplorer(records, cityGroups, campusGroups) {
+      const cities = [...cityGroups.keys()].sort((a, b) => a.localeCompare(b));
+      const campuses = [...campusGroups.keys()].sort((a, b) => a.localeCompare(b));
+      const years = [...new Set(records
+        .filter((row) => row[FIELD.saleDate])
+        .map((row) => row[FIELD.saleDate].slice(0, 4)))].sort((a, b) => Number(b) - Number(a));
+      const bedCounts = [...new Set(records.map((row) => row[FIELD.beds]).filter(Number.isFinite))]
+        .sort((a, b) => a - b).map(String);
+      const areas = records.map((row) => row[FIELD.livingArea]).filter(Number.isFinite);
+      const areaMin = 0;
+      const areaMax = Math.max(...areas);
+      const sortState = { key: "price", direction: "desc" };
+      const addOptions = (id, values, allLabel) => {
+        rowsById(id).innerHTML = `<option value="all">${allLabel}</option>${values.map((value) =>
+          `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("")}`;
+      };
+      addOptions("filterCampus", campuses, "All campus areas");
+      addOptions("filterCity", cities, "All cities");
+      addOptions("filterYear", years, "All sale years");
+      addOptions("filterBeds", bedCounts, "Any bedroom count");
+      ["compareLeft", "compareRight"].forEach((id) => addOptions(id, campuses, "Select a campus"));
+
+      ["livingMinSlider", "livingMaxSlider"].forEach((id) => {
+        const slider = rowsById(id);
+        slider.min = String(areaMin);
+        slider.max = String(areaMax);
+        slider.step = "1";
+      });
+      rowsById("livingMin").min = String(areaMin);
+      rowsById("livingMax").min = String(areaMin);
+      rowsById("livingMin").max = String(areaMax);
+      rowsById("livingMax").max = String(areaMax);
+
+      const defaultState = {
+        campus: "all",
+        city: "all",
+        year: "all",
+        beds: "all",
+        priceMin: PRICE_MIN,
+        priceMax: PRICE_MAX,
+        livingMin: 1,
+        livingMax: areaMax,
+        basement: "any",
+        compareLeft: campuses[0] || "",
+        compareRight: campuses[1] || campuses[0] || "",
+        sort: "price",
+        direction: "desc",
+        theme: "light",
+      };
+      const validChoice = (value, options, fallback) => options.includes(value) ? value : fallback;
+      const readState = () => {
+        const params = new URLSearchParams(location.search);
+        const numberParam = (key, fallback, min, max) => {
+          const value = Number(params.get(key));
+          return Number.isFinite(value) && params.has(key) ? Math.min(max, Math.max(min, value)) : fallback;
+        };
+        const state = {
+          ...defaultState,
+          campus: validChoice(params.get("campus"), ["all", ...campuses], "all"),
+          city: validChoice(params.get("city"), ["all", ...cities], "all"),
+          year: validChoice(params.get("year"), ["all", ...years], "all"),
+          beds: validChoice(params.get("beds"), ["all", ...bedCounts], "all"),
+          priceMin: numberParam("pmin", defaultState.priceMin, PRICE_MIN, PRICE_MAX),
+          priceMax: numberParam("pmax", defaultState.priceMax, PRICE_MIN, PRICE_MAX),
+          livingMin: numberParam("amin", defaultState.livingMin, areaMin, areaMax),
+          livingMax: numberParam("amax", defaultState.livingMax, areaMin, areaMax),
+          basement: validChoice(params.get("basement"), ["any", "yes", "no", "unknown"], "any"),
+          compareLeft: validChoice(params.get("left"), campuses, defaultState.compareLeft),
+          compareRight: validChoice(params.get("right"), campuses, defaultState.compareRight),
+          sort: validChoice(params.get("sort"), ["city", "campus", "date", "price", "beds", "area"], "price"),
+          direction: validChoice(params.get("dir"), ["asc", "desc"], "desc"),
+          theme: validChoice(params.get("theme"), ["light", "dark"], "light"),
+        };
+        if (state.priceMin > state.priceMax) state.priceMin = state.priceMax;
+        if (state.livingMin > state.livingMax) state.livingMin = state.livingMax;
+        if (state.compareLeft === state.compareRight && campuses.length > 1) {
+          state.compareRight = campuses.find((campus) => campus !== state.compareLeft);
+        }
+        return state;
+      };
+      const applyState = (state) => {
+        rowsById("filterCampus").value = state.campus;
+        rowsById("filterCity").value = state.city;
+        rowsById("filterYear").value = state.year;
+        rowsById("filterBeds").value = state.beds;
+        rowsById("filterPriceMin").value = state.priceMin;
+        rowsById("filterPriceMax").value = state.priceMax;
+        rowsById("livingMin").value = state.livingMin;
+        rowsById("livingMax").value = state.livingMax;
+        rowsById("livingMinSlider").value = state.livingMin;
+        rowsById("livingMaxSlider").value = state.livingMax;
+        rowsById("filterBasement").value = state.basement;
+        rowsById("compareLeft").value = state.compareLeft;
+        rowsById("compareRight").value = state.compareRight;
+        sortState.key = state.sort;
+        sortState.direction = state.direction;
+        document.documentElement.dataset.theme = state.theme;
+        rowsById("themeToggle").textContent = state.theme === "dark" ? "Light mode" : "Dark mode";
+        rowsById("themeToggle").setAttribute("aria-pressed", String(state.theme === "dark"));
+      };
+      let state = readState();
+      applyState(state);
+
+      const writeUrl = () => {
+        const params = new URLSearchParams();
+        const keys = {
+          campus: "campus", city: "city", year: "year", beds: "beds",
+          pmin: "priceMin", pmax: "priceMax", amin: "livingMin", amax: "livingMax",
+          basement: "basement", left: "compareLeft", right: "compareRight",
+          sort: "sort", dir: "direction", theme: "theme",
+        };
+        Object.entries(keys).forEach(([key, property]) => params.set(key, state[property]));
+        history.replaceState(null, "", `${location.pathname}?${params.toString()}${location.hash}`);
+      };
+      const currentCityPoints = () => [...cityGroups].map(([city, rows]) => ({
+        city,
+        campus: rows[0][FIELD.campus],
+        latitude: median(rows.map((row) => row[FIELD.latitude])),
+        longitude: median(rows.map((row) => row[FIELD.longitude])),
+        count: rows.length,
+      }));
+      const cityPoints = currentCityPoints();
+      const longitudeMin = Math.min(...cityPoints.map((point) => point.longitude));
+      const longitudeMax = Math.max(...cityPoints.map((point) => point.longitude));
+      const latitudeMin = Math.min(...cityPoints.map((point) => point.latitude));
+      const latitudeMax = Math.max(...cityPoints.map((point) => point.latitude));
+      const drawMap = () => {
+        const width = 760;
+        const height = 390;
+        const margin = { left: 44, right: 24, top: 22, bottom: 36 };
+        const x = (longitude) => margin.left + ((longitude - longitudeMin) / (longitudeMax - longitudeMin)) * (width - margin.left - margin.right);
+        const y = (latitude) => height - margin.bottom - ((latitude - latitudeMin) / (latitudeMax - latitudeMin)) * (height - margin.top - margin.bottom);
+        let svg = `<rect class="map-ocean" width="${width}" height="${height}" rx="14"/>`;
+        for (let tick = 0; tick <= 4; tick += 1) {
+          const xx = margin.left + (tick / 4) * (width - margin.left - margin.right);
+          const yy = margin.top + (tick / 4) * (height - margin.top - margin.bottom);
+          svg += `<line class="map-grid" x1="${xx}" y1="${margin.top}" x2="${xx}" y2="${height - margin.bottom}"/>`;
+          svg += `<line class="map-grid" x1="${margin.left}" y1="${yy}" x2="${width - margin.right}" y2="${yy}"/>`;
+        }
+        svg += `<text class="map-axis" x="${width / 2}" y="${height - 8}" text-anchor="middle">Longitude · median city coordinates</text><text class="map-axis" transform="translate(13 ${height / 2}) rotate(-90)" text-anchor="middle">Latitude</text>`;
+        const placedLabels = [];
+        const labelOptions = [
+          { dx: 10, dy: 4, anchor: "start" },
+          { dx: -10, dy: 4, anchor: "end" },
+          { dx: 0, dy: -12, anchor: "middle" },
+          { dx: 0, dy: 18, anchor: "middle" },
+          { dx: 12, dy: -12, anchor: "start" },
+          { dx: -12, dy: -12, anchor: "end" },
+          { dx: 12, dy: 18, anchor: "start" },
+          { dx: -12, dy: 18, anchor: "end" },
+        ];
+        [...cityPoints].sort((first, second) =>
+          y(first.latitude) - y(second.latitude) || x(first.longitude) - x(second.longitude)).forEach((point) => {
+          const selected = state.city === point.city;
+          const label = point.city.replace(/, [A-Z]{2}$/, "");
+          const labelWidth = label.length * 7.1 + 4;
+          const markerX = x(point.longitude);
+          const markerY = y(point.latitude);
+          const position = labelOptions.find((option) => {
+            const textX = markerX + option.dx;
+            const textY = markerY + option.dy;
+            const left = option.anchor === "start" ? textX : textX - (option.anchor === "middle" ? labelWidth / 2 : labelWidth);
+            const right = left + labelWidth;
+            const top = textY - 10;
+            const bottom = textY + 4;
+            return left >= margin.left && right <= width - margin.right
+              && top >= margin.top && bottom <= height - margin.bottom
+              && placedLabels.every((box) => right + 3 < box.left || left - 3 > box.right
+                || bottom + 2 < box.top || top - 2 > box.bottom);
+          });
+          const placement = position || labelOptions[0];
+          const textX = markerX + placement.dx;
+          const textY = markerY + placement.dy;
+          const left = placement.anchor === "start" ? textX : textX - (placement.anchor === "middle" ? labelWidth / 2 : labelWidth);
+          if (position) placedLabels.push({ left, right: left + labelWidth, top: textY - 10, bottom: textY + 4 });
+          svg += `<g class="map-marker${selected ? " selected" : ""}" role="button" tabindex="0" data-city="${escapeHtml(point.city)}" aria-label="Filter to ${escapeHtml(point.city)}"><title>${escapeHtml(point.city)} · ${integer.format(point.count)} sales</title><circle cx="${markerX}" cy="${markerY}" r="${selected ? 9 : 7}"/><text class="${position ? "" : "map-label-hidden"}" x="${textX}" y="${textY}" text-anchor="${placement.anchor}">${escapeHtml(label)}</text></g>`;
+        });
+        rowsById("cityMap").innerHTML = svg;
+      };
+      const matches = (row, ignoreLocation = false) => {
+        if (!isValidPrice(row) || row[FIELD.price] < state.priceMin || row[FIELD.price] > state.priceMax) return false;
+        if (!ignoreLocation && state.campus !== "all" && row[FIELD.campus] !== state.campus) return false;
+        if (!ignoreLocation && state.city !== "all" && cityName(row) !== state.city) return false;
+        if (state.year !== "all" && row[FIELD.saleDate]?.slice(0, 4) !== state.year) return false;
+        if (state.beds !== "all" && row[FIELD.beds] !== Number(state.beds)) return false;
+        const area = row[FIELD.livingArea];
+        if (area === null || area < state.livingMin || area > state.livingMax) return false;
+        const basement = row[FIELD.basement];
+        if (state.basement === "unknown" && basement !== null) return false;
+        if (state.basement === "yes" && basement !== 1) return false;
+        if (state.basement === "no" && basement !== 0) return false;
+        return true;
+      };
+      const comparisonSummary = (rows) => ({
+        count: rows.length,
+        median: median(rows.map((row) => row[FIELD.price])),
+      });
+      const updateComparison = () => {
+        const comparable = records.filter((row) => matches(row, true));
+        const leftRows = comparable.filter((row) => row[FIELD.campus] === state.compareLeft);
+        const rightRows = comparable.filter((row) => row[FIELD.campus] === state.compareRight);
+        const left = comparisonSummary(leftRows);
+        const right = comparisonSummary(rightRows);
+        rowsById("comparisonResults").innerHTML = [state.compareLeft, state.compareRight].map((campus, index) => {
+          const summary = index === 0 ? left : right;
+          return `<div class="comparison-card"><h4>${escapeHtml(campus || "Select a campus")}</h4><div><strong>${money(summary.median)}</strong><small>median sale price</small></div><div><strong>${integer.format(summary.count)}</strong><small>matching sales</small></div></div>`;
+        }).join("");
+      };
+      const updateResultsTable = (selected) => {
+        const keyLabel = { city: "City", campus: "Campus", date: "Sale date", price: "Sale price", beds: "Beds", area: "Living area" };
+        const valueFor = (row, key) => {
+          if (key === "city") return cityName(row);
+          if (key === "campus") return row[FIELD.campus];
+          if (key === "date") return row[FIELD.saleDate] || "";
+          if (key === "price") return row[FIELD.price];
+          if (key === "beds") return row[FIELD.beds];
+          return row[FIELD.livingArea];
+        };
+        const sorted = [...selected].sort((a, b) => {
+          const first = valueFor(a, sortState.key);
+          const second = valueFor(b, sortState.key);
+          const result = typeof first === "string" ? first.localeCompare(second) : first - second;
+          return (sortState.direction === "asc" ? result : -result) || cityName(a).localeCompare(cityName(b));
+        });
+        const visible = sorted.slice(0, 100);
+        const headings = Object.entries(keyLabel).map(([key, label]) => {
+          const active = sortState.key === key;
+          const direction = active ? sortState.direction : "none";
+          const indicator = `<svg class="sort-icon ${direction}" viewBox="0 0 12 12" aria-hidden="true"><path class="sort-up" d="M2.5 7.5 6 4l3.5 3.5"/><path class="sort-down" d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>`;
+          const accessibleLabel = active ? `${label}, sorted ${sortState.direction}` : `Sort by ${label}`;
+          return `<th scope="col" aria-sort="${active ? (sortState.direction === "asc" ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${key}" aria-label="${accessibleLabel}"><span>${label}</span>${indicator}</button></th>`;
+        }).join("");
+        const body = visible.map((row) => `<tr><td data-label="City">${escapeHtml(cityName(row))}</td><td data-label="Campus">${escapeHtml(row[FIELD.campus])}</td><td data-label="Sale date">${escapeHtml(row[FIELD.saleDate] || "Not recorded")}</td><td data-label="Sale price">${money(row[FIELD.price])}</td><td data-label="Beds">${integer.format(row[FIELD.beds])}</td><td data-label="Living area">${row[FIELD.livingArea] === null ? "Not recorded" : `${integer.format(row[FIELD.livingArea])} sq ft`}</td></tr>`).join("");
+        rowsById("explorerTable").innerHTML = selected.length
+          ? `<table class="sortable-table"><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table>`
+          : `<p class="empty-state" role="status">No sales match these filters. Try widening your price or living-area range.</p>`;
+        rowsById("resultsCount").textContent = selected.length
+          ? `Showing ${integer.format(visible.length)} of ${integer.format(selected.length)} matches`
+          : "No matching sales";
+      };
+      const updateExplorer = (updateAddress = true) => {
+        const selected = records.filter((row) => matches(row));
+        rowsById("explorerCount").textContent = integer.format(selected.length);
+        rowsById("explorerMedian").textContent = money(median(selected.map((row) => row[FIELD.price])));
+        rowsById("explorerMedianArea").textContent = selected.length
+          ? `${integer.format(median(selected.map((row) => row[FIELD.livingArea])))} sq ft` : "—";
+        rowsById("explorerMedianDistance").textContent = selected.length
+          ? `${decimal(median(selected.map((row) => row[FIELD.miles])))} mi` : "—";
+        const priceByCity = [...group(selected, cityName)].map(([city, rows]) => ({
+          label: city,
+          value: median(rows.map((row) => row[FIELD.price])),
+          count: rows.length,
+        })).sort((a, b) => a.value - b.value || a.label.localeCompare(b.label));
+        if (priceByCity.length) {
+          const topPrice = Math.max(...priceByCity.map((item) => item.value));
+          priceByCity.filter((item) => item.value === topPrice).forEach((item) => { item.highlight = true; });
+          renderBars("explorerChart", priceByCity, {
+            title: "Filtered median sale price by city",
+            description: "Median sale price for each city among sales matching the current explorer filters.",
+            format: money,
+            xLabel: "Median sale price (USD)",
+            yLabel: "City",
+          });
+        } else {
+          showEmpty("explorerChart", "No sales match these filters.");
+        }
+        drawMap();
+        updateComparison();
+        updateResultsTable(selected);
+        if (updateAddress) writeUrl();
+      };
+      const clampRange = (which, value) => {
+        const numberValue = Number(value);
+        if (!Number.isFinite(numberValue)) return;
+        if (which === "livingMin") {
+          state.livingMin = Math.min(areaMax, Math.max(areaMin, numberValue));
+          state.livingMin = Math.min(state.livingMin, state.livingMax);
+        } else {
+          state.livingMax = Math.max(areaMin, Math.min(areaMax, numberValue));
+          state.livingMax = Math.max(state.livingMax, state.livingMin);
+        }
+        rowsById("livingMin").value = state.livingMin;
+        rowsById("livingMax").value = state.livingMax;
+        rowsById("livingMinSlider").value = state.livingMin;
+        rowsById("livingMaxSlider").value = state.livingMax;
+      };
+      const readControls = () => {
+        state.campus = rowsById("filterCampus").value;
+        state.city = rowsById("filterCity").value;
+        state.year = rowsById("filterYear").value;
+        state.beds = rowsById("filterBeds").value;
+        const min = Number(rowsById("filterPriceMin").value);
+        const max = Number(rowsById("filterPriceMax").value);
+        if (Number.isFinite(min) && Number.isFinite(max)) {
+          state.priceMin = Math.max(PRICE_MIN, Math.min(PRICE_MAX, min));
+          state.priceMax = Math.max(PRICE_MIN, Math.min(PRICE_MAX, max));
+          if (state.priceMin > state.priceMax) state.priceMin = state.priceMax;
+          rowsById("filterPriceMin").value = state.priceMin;
+          rowsById("filterPriceMax").value = state.priceMax;
+        }
+        state.basement = rowsById("filterBasement").value;
+        state.compareLeft = rowsById("compareLeft").value;
+        state.compareRight = rowsById("compareRight").value;
+        if (state.compareLeft === state.compareRight && campuses.length > 1) {
+          state.compareRight = campuses.find((campus) => campus !== state.compareLeft);
+          rowsById("compareRight").value = state.compareRight;
+        }
+      };
+      const filterIds = ["filterCampus", "filterCity", "filterYear", "filterBeds", "filterBasement", "compareLeft", "compareRight"];
+      filterIds.forEach((id) => rowsById(id).addEventListener("change", () => {
+        readControls();
+        updateExplorer();
+      }));
+      ["filterPriceMin", "filterPriceMax"].forEach((id) => rowsById(id).addEventListener("change", () => {
+        readControls();
+        updateExplorer();
+      }));
+      [["livingMin", "livingMin"], ["livingMinSlider", "livingMin"], ["livingMax", "livingMax"], ["livingMaxSlider", "livingMax"]]
+        .forEach(([id, which]) => rowsById(id).addEventListener("input", () => {
+          clampRange(which, rowsById(id).value);
+          updateExplorer();
+        }));
+      rowsById("explorerTable").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-sort]");
+        if (!button) return;
+        const key = button.dataset.sort;
+        if (sortState.key === key) sortState.direction = sortState.direction === "asc" ? "desc" : "asc";
+        else {
+          sortState.key = key;
+          sortState.direction = key === "price" ? "desc" : "asc";
+        }
+        state.sort = sortState.key;
+        state.direction = sortState.direction;
+        updateExplorer();
+      });
+      rowsById("cityMap").addEventListener("click", (event) => {
+        const marker = event.target.closest("[data-city]");
+        if (!marker) return;
+        state.city = marker.dataset.city;
+        rowsById("filterCity").value = state.city;
+        updateExplorer();
+      });
+      rowsById("cityMap").addEventListener("keydown", (event) => {
+        if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-city]")) {
+          event.preventDefault();
+          event.target.click();
+        }
+      });
+      rowsById("resetFilters").addEventListener("click", () => {
+        state = { ...defaultState };
+        applyState(state);
+        updateExplorer();
+      });
+      rowsById("themeToggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyState(state);
+        updateExplorer();
+      });
+      addEventListener("popstate", () => {
+        state = readState();
+        applyState(state);
+        updateExplorer(false);
+      });
+      updateExplorer(false);
+    }
 
     function renderQ1(groups) {
       const summaries = [...groups].map(([label, records]) => ({
@@ -378,6 +762,8 @@
         title: "Median sale price by city",
         description: "Horizontal bars show each city's median sale price for sales between $10,000 and $5,000,000 inclusive.",
         format: money,
+        xLabel: "Median sale price (USD)",
+        yLabel: "City",
       });
     }
 
@@ -390,6 +776,7 @@
       }).filter((item) => Number.isFinite(item.gap));
       const largest = Math.max(...summaries.map((item) => item.gap));
       const leaders = summaries.filter((item) => item.gap === largest);
+      leaders.forEach((item) => { item.highlight = true; });
       const leaderRows = cityGroups.get(leaders[0].label) || [];
       const extremePrices = leaderRows.map((row) => row[FIELD.price]).filter((price) => price > PRICE_MAX);
       const maxPrice = Math.max(...leaderRows.map((row) => row[FIELD.price]));
@@ -465,6 +852,8 @@
         title: "Change in median sale price by campus area",
         description: "Percent difference between valid-price median sale prices in 2024 and 2025. Positive values are increases; negative values are decreases.",
         format: percent,
+        xLabel: "Change in median sale price (%)",
+        yLabel: "Campus area",
       });
     }
 
@@ -493,6 +882,8 @@
         title: "Median days on market by campus area",
         description: "Median days from listing to contract for valid-price sales with both dates. Hover over bars for the number of sales used.",
         format: (value) => `${decimal(value)} days`,
+        xLabel: "Days from listing to contract (days)",
+        yLabel: "Campus area",
       });
     }
 
@@ -519,6 +910,8 @@
         title: "Annual property tax burden by campus area",
         description: "Total annual property tax divided by total sale price after filtering out invalid prices and tax amounts outside the specified bounds.",
         format: percent,
+        xLabel: "Annual tax as a share of sale price (%)",
+        yLabel: "Campus area",
       });
     }
 
@@ -559,6 +952,8 @@
         title: `Median sale price for homes with exactly ${beds} bedrooms`,
         description: "Median valid-price sale by city. Every city is shown, with the matching sale count in the tooltip and table.",
         format: money,
+        xLabel: "Median sale price (USD)",
+        yLabel: "City",
       });
       renderTable("q7Table", ["City", "Median sale price", "Sales"], results.map((item) => [
         item.label,
@@ -620,6 +1015,8 @@
         title: "Median days on market by city for the selected price range",
         description: "Median days from listing to contract. Only sales within the inclusive price range and with both dates are included.",
         format: (value) => `${decimal(value)} days`,
+        xLabel: "Days from listing to contract (days)",
+        yLabel: "City",
       });
       renderTable("q8Table", ["City", "Median days on market", "Sales used"], results.map((item) => [
         item.label,
@@ -672,349 +1069,29 @@
     }
   }
 
-  function setupExplore(sales, cityNames, campusNames) {
-    const ids = {
-      campus: "filterCampus",
-      city: "filterCity",
-      year: "filterYear",
-      beds: "filterBeds",
-      minPrice: "filterPriceMin",
-      maxPrice: "filterPriceMax",
-      minArea: "filterAreaMin",
-      maxArea: "filterAreaMax",
-      minAreaRange: "filterAreaMinRange",
-      maxAreaRange: "filterAreaMaxRange",
-      garage: "filterGarage",
-      basement: "filterBasement",
-      fireplace: "filterFireplace",
-      compareA: "compareCityA",
-      compareB: "compareCityB",
-    };
-    const maxArea = Math.max(...sales.map((row) => row[FIELD.livingArea] ?? 0));
-    const years = [...new Set(sales.map((row) => row[FIELD.saleDate]?.slice(0, 4)).filter(Boolean))]
-      .sort((a, b) => Number(b) - Number(a));
-    const addOptions = (id, values, allLabel) => {
-      rowsById(id).innerHTML = `${allLabel ? `<option value="">${escapeHtml(allLabel)}</option>` : ""}${values.map((value) => `<option value="${escapeHtml(value)}">${escapeHtml(value)}</option>`).join("")}`;
-    };
-    addOptions(ids.campus, campusNames, "All campus areas");
-    addOptions(ids.city, cityNames, "All cities");
-    addOptions(ids.year, years, "All years");
-    addOptions(ids.beds, [...new Set(sales.map((row) => row[FIELD.beds]).filter((value) => value !== null))].sort((a, b) => a - b), "Any bedroom count");
-    addOptions(ids.compareA, cityNames);
-    addOptions(ids.compareB, cityNames);
-    rowsById(ids.compareA).value = cityNames[0] ?? "";
-    rowsById(ids.compareB).value = cityNames.at(-1) ?? "";
-    [ids.maxAreaRange, ids.maxArea].forEach((id) => {
-      rowsById(id).max = String(maxArea);
-      rowsById(id).value = String(maxArea);
-    });
-
-    const queryKeys = {
-      campus: "campus",
-      city: "city",
-      year: "year",
-      beds: "beds",
-      minPrice: "pmin",
-      maxPrice: "pmax",
-      minArea: "amin",
-      maxArea: "amax",
-      garage: "garage",
-      basement: "basement",
-      fireplace: "fireplace",
-      compareA: "compareA",
-      compareB: "compareB",
-    };
-    const params = new URLSearchParams(window.location.search);
-    Object.entries(queryKeys).forEach(([key, queryKey]) => {
-      const value = params.get(queryKey);
-      if (value === null) return;
-      const control = rowsById(ids[key]);
-      if (control.tagName === "SELECT") {
-        if ([...control.options].some((option) => option.value === value)) control.value = value;
-      } else if (Number.isFinite(Number(value))) {
-        control.value = value;
-      }
-    });
-    if (!params.has("compareA")) rowsById(ids.compareA).value = cityNames[0] ?? "";
-    if (!params.has("compareB")) rowsById(ids.compareB).value = cityNames.at(-1) ?? "";
-    const areaLow = Number(rowsById(ids.minArea).value);
-    const areaHigh = Number(rowsById(ids.maxArea).value);
-    rowsById(ids.minAreaRange).value = String(Math.max(0, Math.min(maxArea, areaLow)));
-    rowsById(ids.maxAreaRange).value = String(Math.max(0, Math.min(maxArea, areaHigh)));
-
-    const featureIndexes = { garage: FIELD.garage, basement: FIELD.basement, fireplace: FIELD.fireplace };
-    const inputValue = (key) => rowsById(ids[key]).value;
-    const currentBounds = () => ({
-      minPrice: Number(inputValue("minPrice")),
-      maxPrice: Number(inputValue("maxPrice")),
-      minArea: Number(inputValue("minArea")),
-      maxArea: Number(inputValue("maxArea")),
-    });
-    const matchesFeature = (row, key) => {
-      const selection = inputValue(key);
-      if (selection === "any") return true;
-      const value = row[featureIndexes[key]];
-      if (selection === "unknown") return value === null;
-      return value === (selection === "yes" ? 1 : 0);
-    };
-    const filterSales = (ignoreLocations = false) => {
-      const bounds = currentBounds();
-      if (Object.values(bounds).some((value) => !Number.isFinite(value))
-        || bounds.minPrice > bounds.maxPrice
-        || bounds.minArea > bounds.maxArea) return [];
-      return sales.filter((row) => {
-        const price = row[FIELD.price];
-        if (price < PRICE_MIN || price > PRICE_MAX || price < bounds.minPrice || price > bounds.maxPrice) return false;
-        if (!ignoreLocations) {
-          if (inputValue("campus") && row[FIELD.campus] !== inputValue("campus")) return false;
-          if (inputValue("city") && cityName(row) !== inputValue("city")) return false;
-        }
-        if (inputValue("year") && row[FIELD.saleDate]?.slice(0, 4) !== inputValue("year")) return false;
-        if (inputValue("beds") && row[FIELD.beds] !== Number(inputValue("beds"))) return false;
-        const area = row[FIELD.livingArea];
-        if (area === null || area < bounds.minArea || area > bounds.maxArea) return false;
-        return matchesFeature(row, "garage")
-          && matchesFeature(row, "basement")
-          && matchesFeature(row, "fireplace");
-      });
-    };
-    const summarize = (records) => ({
-      count: records.length,
-      medianPrice: median(records.map((row) => row[FIELD.price])),
-      medianDays: median(records
-        .map((row) => daysBetween(row[FIELD.listDate], row[FIELD.contractDate]))
-        .filter((value) => value !== null)),
-      medianMiles: median(records.map((row) => row[FIELD.miles]).filter((value) => value !== null)),
-    });
-    const tableColumns = [
-      { key: "city", label: "City" },
-      { key: "sales", label: "Sales" },
-      { key: "medianPrice", label: "Median price" },
-      { key: "medianDays", label: "Median days" },
-      { key: "medianArea", label: "Median living area" },
-      { key: "medianMiles", label: "Median miles" },
-    ];
-    let sortKey = "sales";
-    let sortDirection = -1;
-    let exploreRows = [];
-    let map = null;
-    const markers = new Map();
-
-    const updateShareUrl = () => {
-      const next = new URLSearchParams();
-      Object.entries(queryKeys).forEach(([key, queryKey]) => next.set(queryKey, inputValue(key)));
-      window.history.replaceState(null, "", `${window.location.pathname}?${next.toString()}${window.location.hash}`);
-    };
-    const renderResultsTable = (records) => {
-      const summaries = [...group(records, cityName)].map(([city, items]) => ({
-        city,
-        sales: items.length,
-        medianPrice: median(items.map((row) => row[FIELD.price])),
-        medianDays: median(items.map((row) => daysBetween(row[FIELD.listDate], row[FIELD.contractDate])).filter((value) => value !== null)),
-        medianArea: median(items.map((row) => row[FIELD.livingArea]).filter((value) => value !== null)),
-        medianMiles: median(items.map((row) => row[FIELD.miles]).filter((value) => value !== null)),
-      }));
-      summaries.sort((a, b) => {
-        const first = a[sortKey];
-        const second = b[sortKey];
-        if (first === null || second === null) return first === second ? 0 : (first === null ? 1 : -1);
-        return (typeof first === "string" ? first.localeCompare(second) : first - second) * sortDirection;
-      });
-      const format = (key, value) => {
-        if (value === null) return "—";
-        if (key === "sales") return integer.format(value);
-        if (key === "medianPrice") return money(value);
-        if (key === "medianDays") return `${decimal(value)} days`;
-        if (key === "medianArea") return `${integer.format(value)} sq ft`;
-        if (key === "medianMiles") return `${decimal(value)} mi`;
-        return value;
-      };
-      const header = tableColumns.map(({ key, label }) => {
-        const direction = sortKey === key ? (sortDirection > 0 ? "ascending" : "descending") : "none";
-        const indicator = sortKey === key ? (sortDirection > 0 ? " ↑" : " ↓") : "";
-        return `<th scope="col" aria-sort="${direction}"><button type="button" class="sort-button" data-sort="${key}">${label}${indicator}</button></th>`;
-      }).join("");
-      const body = summaries.length
-        ? summaries.map((item) => `<tr>${tableColumns.map(({ key, label }) => `<td data-label="${escapeHtml(label)}">${escapeHtml(format(key, item[key]))}</td>`).join("")}</tr>`).join("")
-        : '<tr><td class="empty-cell" colspan="6">No sales match these filters.</td></tr>';
-      rowsById("exploreTable").innerHTML = `<table class="result-table explore-results-table"><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>`;
-      rowsById("exploreTable").querySelectorAll("[data-sort]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const nextKey = button.dataset.sort;
-          sortDirection = sortKey === nextKey ? sortDirection * -1 : (nextKey === "city" ? 1 : -1);
-          sortKey = nextKey;
-          renderResultsTable(exploreRows);
-        });
-      });
-    };
-    const updateComparison = () => {
-      const candidates = filterSales(true);
-      const citiesToCompare = [inputValue("compareA"), inputValue("compareB")];
-      rowsById("comparisonResults").innerHTML = citiesToCompare.map((city, index) => {
-        const stats = summarize(candidates.filter((row) => cityName(row) === city));
-        return `<article class="comparison-card"><p class="eyebrow">CITY ${index + 1}</p><h4>${escapeHtml(city)}</h4><dl><div><dt>Median sale</dt><dd>${money(stats.medianPrice)}</dd></div><div><dt>Sales</dt><dd>${integer.format(stats.count)}</dd></div></dl></article>`;
-      }).join("");
-    };
-
-    const updateMarkers = (records) => {
-      if (!map) return;
-      const counts = new Map();
-      records.forEach((row) => {
-        const city = cityName(row);
-        counts.set(city, (counts.get(city) ?? 0) + 1);
-      });
-      markers.forEach((marker, city) => {
-        const selected = inputValue("city") === city;
-        const active = !inputValue("city") || selected;
-        const count = counts.get(city) ?? 0;
-        marker.setStyle({
-          fillColor: selected ? "#d48150" : "#357856",
-          color: selected ? "#854622" : "#ffffff",
-          fillOpacity: active && count ? 0.9 : 0.3,
-          opacity: active && count ? 1 : 0.55,
-        });
-        marker.setPopupContent(`<strong>${escapeHtml(city)}</strong><br>${integer.format(count)} matching sales`);
-      });
-    };
-    const initializeMap = () => {
-      const points = [...group(sales, cityName)].map(([city, records]) => ({
-        city,
-        latitude: median(records.map((row) => row[FIELD.latitude]).filter(Number.isFinite)),
-        longitude: median(records.map((row) => row[FIELD.longitude]).filter(Number.isFinite)),
-      })).filter((point) => Number.isFinite(point.latitude) && Number.isFinite(point.longitude));
-      if (!window.L) {
-        rowsById("exploreMap").hidden = true;
-        rowsById("mapFallback").hidden = false;
-        rowsById("mapFallback").innerHTML = `<p>The interactive map could not load. Select a city to filter Explore:</p>${points.map((point) => `<button type="button" data-map-city="${escapeHtml(point.city)}">${escapeHtml(point.city)}</button>`).join("")}`;
-        rowsById("mapFallback").querySelectorAll("[data-map-city]").forEach((button) => {
-          button.addEventListener("click", () => {
-            rowsById(ids.city).value = button.dataset.mapCity;
-            updateExplore();
-          });
-        });
-        return;
-      }
-      map = window.L.map("exploreMap", { scrollWheelZoom: false });
-      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
-      points.forEach((point) => {
-        const marker = window.L.circleMarker([point.latitude, point.longitude], {
-          radius: 8,
-          fillColor: "#357856",
-          color: "#ffffff",
-          weight: 2,
-          fillOpacity: 0.9,
-        }).addTo(map);
-        marker.bindPopup(`<strong>${escapeHtml(point.city)}</strong>`);
-        marker.on("click", () => {
-          rowsById(ids.city).value = point.city;
-          updateExplore();
-          marker.openPopup();
-        });
-        markers.set(point.city, marker);
-      });
-      map.fitBounds(window.L.latLngBounds(points.map((point) => [point.latitude, point.longitude])), { padding: [24, 24] });
-      window.setTimeout(() => map.invalidateSize(), 100);
-    };
-
-    const updateExplore = () => {
-      const bounds = currentBounds();
-      if (bounds.minPrice > bounds.maxPrice || bounds.minArea > bounds.maxArea) {
-        rowsById("exploreCount").textContent = "0";
-        rowsById("exploreMedianPrice").textContent = "—";
-        rowsById("exploreMedianDays").textContent = "—";
-        rowsById("exploreMedianMiles").textContent = "—";
-        rowsById("exploreTable").innerHTML = '<p class="empty-results">Minimum values must not exceed maximum values.</p>';
-        exploreRows = [];
-        updateComparison();
-        updateMarkers([]);
-        updateShareUrl();
-        return;
-      }
-      exploreRows = filterSales();
-      const stats = summarize(exploreRows);
-      rowsById("exploreCount").textContent = integer.format(stats.count);
-      rowsById("exploreMedianPrice").textContent = money(stats.medianPrice);
-      rowsById("exploreMedianDays").textContent = stats.medianDays === null ? "—" : `${decimal(stats.medianDays)} days`;
-      rowsById("exploreMedianMiles").textContent = stats.medianMiles === null ? "—" : `${decimal(stats.medianMiles)} mi`;
-      renderResultsTable(exploreRows);
-      updateComparison();
-      updateMarkers(exploreRows);
-      updateShareUrl();
-    };
-    const syncAreaRange = (changed) => {
-      let minimum = Number(rowsById(ids.minArea).value);
-      let maximum = Number(rowsById(ids.maxArea).value);
-      minimum = Math.max(0, Math.min(maxArea, Number.isFinite(minimum) ? minimum : 0));
-      maximum = Math.max(0, Math.min(maxArea, Number.isFinite(maximum) ? maximum : maxArea));
-      if (minimum > maximum) {
-        if (changed === "min") maximum = minimum;
-        else minimum = maximum;
-      }
-      rowsById(ids.minArea).value = String(minimum);
-      rowsById(ids.maxArea).value = String(maximum);
-      rowsById(ids.minAreaRange).value = String(minimum);
-      rowsById(ids.maxAreaRange).value = String(maximum);
-      updateExplore();
-    };
-    const setTheme = (dark) => {
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
-      rowsById("themeToggle").textContent = dark ? "Light mode" : "Dark mode";
-      rowsById("themeToggle").setAttribute("aria-pressed", String(dark));
-      if (map) window.setTimeout(() => map.invalidateSize(), 100);
-    };
-
-    initializeMap();
-    updateExplore();
-    ["campus", "city", "year", "beds", "minPrice", "maxPrice", "garage", "basement", "fireplace"].forEach((key) => {
-      rowsById(ids[key]).addEventListener("input", updateExplore);
-      rowsById(ids[key]).addEventListener("change", updateExplore);
-    });
-    rowsById(ids.minArea).addEventListener("input", () => syncAreaRange("min"));
-    rowsById(ids.maxArea).addEventListener("input", () => syncAreaRange("max"));
-    rowsById(ids.minAreaRange).addEventListener("input", () => {
-      rowsById(ids.minArea).value = rowsById(ids.minAreaRange).value;
-      syncAreaRange("min");
-    });
-    rowsById(ids.maxAreaRange).addEventListener("input", () => {
-      rowsById(ids.maxArea).value = rowsById(ids.maxAreaRange).value;
-      syncAreaRange("max");
-    });
-    ["compareA", "compareB"].forEach((key) => rowsById(ids[key]).addEventListener("change", () => {
-      updateComparison();
-      updateShareUrl();
-    }));
-    rowsById("resetExplore").addEventListener("click", () => {
-      rowsById(ids.campus).value = "";
-      rowsById(ids.city).value = "";
-      rowsById(ids.year).value = "";
-      rowsById(ids.beds).value = "";
-      rowsById(ids.minPrice).value = String(PRICE_MIN);
-      rowsById(ids.maxPrice).value = String(PRICE_MAX);
-      rowsById(ids.minArea).value = "0";
-      rowsById(ids.maxArea).value = String(maxArea);
-      rowsById(ids.minAreaRange).value = "0";
-      rowsById(ids.maxAreaRange).value = String(maxArea);
-      ["garage", "basement", "fireplace"].forEach((key) => { rowsById(ids[key]).value = "any"; });
-      updateExplore();
-    });
-    rowsById("shareView").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        rowsById("shareView").textContent = "Link copied";
-      } catch (error) {
-        console.error("Could not copy the shareable filter URL.", error);
-        rowsById("shareView").textContent = "Copy the address above";
-      }
-      window.setTimeout(() => { rowsById("shareView").textContent = "Copy share link"; }, 2200);
-    });
-    rowsById("themeToggle").addEventListener("click", () => {
-      setTheme(document.documentElement.dataset.theme !== "dark");
-    });
-    setTheme(document.documentElement.dataset.theme === "dark");
-  }
+  const chartTooltip = rowsById("chartTooltip");
+  const chartPoint = (target) => target instanceof Element ? target.closest("[data-tooltip]") : null;
+  const positionChartTooltip = (event) => {
+    const left = Math.min(event.clientX + 12, innerWidth - chartTooltip.offsetWidth - 8);
+    const top = event.clientY + chartTooltip.offsetHeight + 24 > innerHeight
+      ? event.clientY - chartTooltip.offsetHeight - 12
+      : event.clientY + 12;
+    chartTooltip.style.left = `${Math.max(8, left)}px`;
+    chartTooltip.style.top = `${Math.max(8, top)}px`;
+  };
+  document.addEventListener("pointerover", (event) => {
+    const point = chartPoint(event.target);
+    if (!point) return;
+    chartTooltip.textContent = point.dataset.tooltip;
+    chartTooltip.hidden = false;
+    positionChartTooltip(event);
+  });
+  document.addEventListener("pointermove", (event) => {
+    if (!chartTooltip.hidden && chartPoint(event.target)) positionChartTooltip(event);
+  });
+  document.addEventListener("pointerout", (event) => {
+    if (chartPoint(event.target) && !chartPoint(event.relatedTarget)) chartTooltip.hidden = true;
+  });
 
   fetch("data/site_sales.json")
     .then((response) => {
@@ -1030,6 +1107,7 @@
     .catch((error) => {
       console.error("Could not load the home-sales data.", error);
       rowsById("loadStatus").textContent = "The sales data could not be loaded. Please reload the page or check the published data file.";
+      rowsById("loadStatus").dataset.state = "error";
       for (let question = 1; question <= 10; question += 1) {
         setAnswer(`q${question}Answer`, "Results are unavailable because the sales dataset could not be loaded.");
       }
