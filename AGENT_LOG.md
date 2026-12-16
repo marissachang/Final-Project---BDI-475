@@ -30,3 +30,23 @@ Copy this outline for each entry:
   ```
 - **Agent produced:** Replaced the placeholder with a responsive ten-question site, dynamic Q7–Q10 controls, SVG charts, a CSV-to-JSON preparation script, and documentation of the calculation rules.
 - **Checked or changed:** Read the data description sheet and verified the generated JSON contains all 35,442 source rows with the expected fields and numeric types. The first JavaScript syntax check caught a malformed template literal in the Q2 answer; corrected it and reran the syntax check successfully.
+
+## 2026-12-15: Adding the Insights section
+
+- **Asked:**
+  ```text
+  Answer both of the following on your site, in a section titled Insights. Each answer should be about 150 to 300 words. There is no single right answer. These are graded generously on whether you are specific and support what you say.
+
+  You do not have to write these by hand. You can prompt your coding agent to write them, for example by asking it to measure how a data-quality problem affects the results for P1, or by telling it what happened while you worked with it for P2. Read what it writes before you merge: the numbers must match your site, and P2 should describe your own experience.
+
+  P1. Data quality (5 points). Pick one data-quality problem from the "Five things that will bite youLinks to an external site." section of the data description sheet (docs/data_description_sheet.mdLinks to an external site.). Explain how you handled the problem and how it changed your analysis results, if it did. Show the effect with numbers, for example a median, a mean, or a ranking before and after your rule, and include at least one chart or table.
+  P2. Working with a coding agent (5 points). Discuss how using a coding agent to perform the analysis was different from performing the analysis yourself with pandas or SQL in a Jupyter notebook, and which method you prefer. Use specific examples from this project, such as a step that went faster, a mistake the agent made and how you caught it, or something that would have been harder in a notebook.
+  ```
+- **Agent produced:** Added an Insights section with two 150–300-word reflections and a table comparing Athens, GA mean, median, mean gap, and rank before and after the valid-price rule. Added a navigation link and documented the section in the README.
+- **Checked or changed:** Recomputed the Athens values and valid-price counts from `data/site_sales.json`; verified both written answers are within the requested word range. Loaded the site in a browser and confirmed the section, comparison table, and original Q1 data render.
+
+## 2026-12-16: Final review before submission
+
+- **Asked:** "P2 reads like the agent writing about itself. It says things like \"In this pass, it read the data guide,\" and it mentions a \"local SQLite dataset,\" but your README says the site uses a JSON file. The rubric wants your own experience, with specific examples. Rewrite it in first person with one or two moments from your real workflow, and make sure the tools it names match what you built."
+- **Agent produced:** Rewrote P2 around first-person examples from the documented workflow, named the JSON/Python tools used by the site, and added the coding agent and model-selection mode to the README.
+- **Checked or changed:** Confirmed P1 has 150–300 words and a comparison table, Q2 explains the leading city's extreme-price tail, and the README names GitHub Copilot with Auto model selection.
